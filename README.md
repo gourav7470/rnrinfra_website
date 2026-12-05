@@ -133,23 +133,38 @@ npm install
 npm run build
 ```
 
-> Compiled Vite assets in `public/build/` (alongside `public/css/rnr-tailwind.css`) are committed so shared/cPanel servers do not require Node.js.
-
 ---
 
-## cPanel Deployment (`public_html`)
+## CI/CD Deployment (GitHub Actions -> cPanel `public_html`)
 
-This repository includes [`.cpanel.yml`](.cpanel.yml) and a root [`.htaccess`](.htaccess) configured for single-folder cPanel deployment into `$HOME/public_html`:
+Pushing to `main` (or triggering manually via **Actions » Deploy to cPanel (public_html) » Run workflow**) runs [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml):
 
-- **Root `.htaccess`:** Forwards incoming web requests to `public/` while blocking direct HTTP access to dotfiles (`.env`, `.git`, `.cpanel.yml`) and internal Laravel directories (`app/`, `bootstrap/`, `config/`, `database/`, `resources/`, `routes/`, `storage/`, `tests/`, `vendor/`), while allowing `.well-known/` for cPanel AutoSSL.
-- **`.cpanel.yml`:** Syncs the repository into `$HOME/public_html` (preserving `.env`, `storage/` runtime files, `vendor/`, and existing uploaded media), ensures writable `storage/` and `bootstrap/cache/` permissions, runs `composer install --no-dev --optimize-autoloader --no-interaction` if Composer is installed on cPanel, and runs `php artisan config:cache`, `view:cache`, and `migrate --force` once `.env` and `vendor/` exist.
+1. Installs PHP 8.2 Composer production dependencies (`composer install --no-dev --optimize-autoloader`).
+2. Builds frontend assets (`npm ci && npm run build`).
+3. Prunes dev-only files and prepares writable Laravel `storage/` and `bootstrap/cache/` directories.
+4. Deploys the built application to cPanel `public_html` over FTPS (`SamKirkland/FTP-Deploy-Action@v4.3.5`) while preserving `.env`, `.well-known/`, `cgi-bin/`, and existing server uploads.
+5. Root [`.htaccess`](.htaccess) routes incoming requests to `public/` and blocks direct HTTP access to dotfiles (`.env`, `.git`, etc.) and internal Laravel directories (`app/`, `bootstrap/`, `config/`, `database/`, `resources/`, `routes/`, `storage/`, `vendor/`).
 
-### First-Time cPanel Setup Steps
-1. In **cPanel » Git™ Version Control**, create/clone `https://github.com/gourav7470/rnrinfra_website.git` (for example in `/home/<user>/repositories/rnrinfra_website`) and click **Deploy HEAD Commit**.
-2. In `$HOME/public_html`, create `.env` (copied from `.env.example`), set `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, `APP_KEY` (`php artisan key:generate` or copy a generated `base64:...` key), and your cPanel MySQL database credentials.
-3. If your cPanel server does not provide Composer CLI, upload `vendor/` (generated via `composer install --no-dev --optimize-autoloader`) into `$HOME/public_html/vendor/`.
-4. Run database migrations & initial seed once (via cPanel Terminal/SSH or re-deploying `.cpanel.yml` after `.env` is saved):
+### 1. Configure GitHub Secrets & Variables
+In your GitHub repository go to **Settings » Secrets and variables » Actions**:
+
+- **Required Secrets:**
+  - `FTP_SERVER` — your cPanel FTP host (e.g. `ftp.yourdomain.com` or server IP/hostname)
+  - `FTP_USERNAME` — your cPanel FTP username
+  - `FTP_PASSWORD` — your cPanel FTP password
+- **Optional Variables** (override defaults if needed):
+  - `FTP_SERVER_DIR` — defaults to `public_html/` (set to `./` if your FTP account home directory is already `public_html`)
+  - `FTP_PROTOCOL` — defaults to `ftps` (`ftp`, `ftps`, or `ftps-legacy`)
+  - `FTP_PORT` — defaults to `21`
+  - `FTP_SECURITY` — defaults to `loose` (`loose` or `strict`)
+
+### 2. First-Time cPanel Server Setup
+1. Push to `main` (or run the GitHub Action manually) to upload the built project into `public_html`.
+2. In **cPanel » MySQL® Databases**, create a database and user with **All Privileges**.
+3. In **cPanel » File Manager » `public_html`** (enable *Show Hidden Files*), copy `.env.example` to `.env` and set `APP_NAME="RNR Infra"`, `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, `APP_KEY` (`php artisan key:generate --show`), and your MySQL `DB_*` credentials.
+4. Run migrations and initial seed once via **cPanel Terminal / SSH** (or import your SQL dump in phpMyAdmin):
    ```bash
+   cd ~/public_html
    php artisan migrate --force
    php artisan db:seed --force
    ```
