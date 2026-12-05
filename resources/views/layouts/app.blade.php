@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>@yield('title', ($siteSettings['site_name'] ?? 'RNR Infra') . ' — Verified Commercial & Luxury Real Estate')</title>
+    <meta name="description" content="@yield('meta_description', $siteSettings['tagline'] ?? 'Trusted RERA-verified Commercial, Residential & Studio real estate investments across Noida, Gurugram, Mumbai, Pune & Goa.')">
+    <link rel="preload" as="image" href="{{ asset($siteSettings['logo_white'] ?? 'uploads/brand/newlogo_white.png') }}" fetchpriority="high">
+    <link rel="stylesheet" href="{{ asset('css/rnr-tailwind.css') }}?v={{ @filemtime(public_path('css/rnr-tailwind.css')) ?: '1' }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
+    <style>
+        html { font-size: 16px; overflow-x: clip; }
+        @media (min-width: 640px) { html { font-size: 16.5px; } }
+        body { font-family: 'Poppins', system-ui, sans-serif; background: #f8fafc; color: #0f172a; font-size: 1rem; overflow-x: clip; }
+        /* No scroll-reveal delay traps: keep images visible immediately */
+        img { opacity: 1; }
+
+        /* Critical inline preloader styles for instant 0ms first paint */
+        #rnrPageLoader {
+            position: fixed; inset: 0; z-index: 9999;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            background: radial-gradient(circle at 50% 42%, #132842 0%, #09121d 68%, #060d16 100%);
+            transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.28s ease;
+        }
+        #rnrPageLoader.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+        .rnr-loader-emblem {
+            position: relative; width: 108px; height: 108px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .rnr-loader-glow {
+            position: absolute; inset: -14px; border-radius: 9999px;
+            background: radial-gradient(circle, rgba(0, 188, 212, 0.2) 0%, rgba(212, 175, 55, 0.08) 45%, transparent 72%);
+        }
+        .rnr-loader-ring-outer {
+            position: absolute; inset: 0; border-radius: 9999px;
+            border: 1px solid rgba(212, 175, 55, 0.22);
+        }
+        .rnr-loader-ring-spin {
+            position: absolute; inset: 6px; border-radius: 9999px;
+            border: 2.5px solid rgba(255, 255, 255, 0.08);
+            border-top-color: #00bcd4;
+            border-right-color: #d4af37;
+            animation: rnrLoaderSpin 0.85s linear infinite;
+        }
+        .rnr-loader-logo {
+            position: relative; height: 48px; width: auto; object-fit: contain;
+            animation: rnrLogoBreath 1.4s ease-in-out infinite;
+            filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.45));
+        }
+        .rnr-loader-title {
+            margin-top: 18px; font-size: 11px; font-weight: 700;
+            letter-spacing: 0.28em; color: rgba(226, 232, 240, 0.9);
+        }
+        .rnr-loader-track {
+            margin-top: 10px; width: 132px; height: 2.5px; border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.12); overflow: hidden;
+        }
+        .rnr-loader-bar {
+            width: 55%; height: 100%; border-radius: 9999px;
+            background: linear-gradient(90deg, transparent, #00bcd4, #d4af37, transparent);
+            animation: rnrBarSweep 0.9s ease-in-out infinite;
+        }
+        #rnrTopBar {
+            position: fixed; top: 0; left: 0; height: 3px; width: 0%; z-index: 10000; opacity: 0;
+            background: linear-gradient(90deg, #00bcd4, #d4af37);
+            transition: width 0.35s ease, opacity 0.2s ease; pointer-events: none;
+        }
+        @keyframes rnrLoaderSpin { to { transform: rotate(360deg); } }
+        @keyframes rnrLogoBreath { 0%, 100% { transform: scale(1); opacity: 0.95; } 50% { transform: scale(1.04); opacity: 1; } }
+        @keyframes rnrBarSweep { 0% { transform: translateX(-110%); } 100% { transform: translateX(220%); } }
+        @keyframes rnrHeroZoom {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.07); }
+        }
+        @keyframes rnrGlowFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        @keyframes rnrOrbFloat {
+            0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.75; }
+            50% { transform: translate3d(14px, -16px, 0) scale(1.08); opacity: 1; }
+        }
+        @keyframes rnrBtnSweep {
+            0% { left: -120%; }
+            35%, 100% { left: 160%; }
+        }
+        @keyframes rnrPopUp {
+            from { transform: translateY(16px) scale(0.988); }
+            to { transform: translateY(0) scale(1); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .rnr-loader-ring-spin, .rnr-loader-logo, .rnr-loader-bar, .rnr-hero-kenburns, .rnr-glow-divider, .rnr-orb-float, .rnr-btn-shine::after { animation: none !important; }
+        }
+
+        @keyframes rnrShimmerSweep {
+            0% { left: -100%; }
+            100% { left: 200%; }
+        }
+        @keyframes rnrPulseRing {
+            0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.45); }
+            70% { box-shadow: 0 0 0 12px rgba(37, 211, 102, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+        }
+        @keyframes rnrFadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .rnr-animate-in { animation: rnrFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .rnr-hero-kenburns { animation: rnrHeroZoom 16s ease-in-out infinite alternate; will-change: transform; }
+        .rnr-orb-float { animation: rnrOrbFloat 8s ease-in-out infinite; will-change: transform, opacity; }
+        .rnr-glow-divider {
+            background: linear-gradient(90deg, #00bcd4, #d4af37, #38bdf8, #d4af37, #00bcd4);
+            background-size: 220% 100%;
+            animation: rnrGlowFlow 6s ease infinite;
+        }
+        .rnr-btn-shine { position: relative; overflow: hidden; }
+        .rnr-btn-shine::after {
+            content: '';
+            position: absolute; top: 0; left: -120%; width: 55%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.34), transparent);
+            transform: skewX(-22deg); pointer-events: none;
+            animation: rnrBtnSweep 4.5s ease-in-out infinite;
+        }
+        .rnr-btn-shine:hover::after { left: 160%; transition: left 0.55s ease; }
+        .rnr-scroll-pop.is-inview { animation: rnrPopUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+        .rnr-card {
+            transition: transform 0.38s cubic-bezier(0.165, 0.84, 0.44, 1), box-shadow 0.38s ease, border-color 0.3s ease;
+        }
+        .rnr-card:hover {
+            transform: translateY(-9px);
+            border-color: rgba(0, 188, 212, 0.6);
+            box-shadow: 0 26px 50px -12px rgba(9, 18, 29, 0.18), 0 0 0 1px rgba(0, 188, 212, 0.25), 0 0 26px rgba(0, 188, 212, 0.14);
+        }
+        .rnr-card-img { transition: transform 0.7s cubic-bezier(0.25, 1, 0.5, 1); }
+        .rnr-card:hover .rnr-card-img { transform: scale(1.08); }
+        .rnr-shimmer {
+            position: absolute; top: 0; left: -100%; width: 55%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.32), transparent);
+            transform: skewX(-22deg); pointer-events: none; transition: left 0.75s ease;
+        }
+        .rnr-card:hover .rnr-shimmer,
+        .rnr-city-card:hover .rnr-shimmer { left: 200%; }
+        .rnr-city-card {
+            transition: transform 0.42s cubic-bezier(0.165, 0.84, 0.44, 1), box-shadow 0.42s ease, border-color 0.3s ease;
+        }
+        .rnr-city-card:hover {
+            transform: translateY(-7px);
+            border-color: rgba(0, 188, 212, 0.7);
+            box-shadow: 0 22px 42px -10px rgba(9, 18, 29, 0.28), 0 0 22px rgba(0, 188, 212, 0.22);
+        }
+        .rnr-collection-card {
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease, border-color 0.25s ease;
+        }
+        .rnr-collection-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 36px -10px rgba(9, 18, 29, 0.14), 0 0 18px rgba(0, 188, 212, 0.14);
+        }
+        .rnr-wa-pulse { animation: rnrPulseRing 2.6s infinite; }
+
+        /* Mega dropdown animations */
+        .rnr-nav-dropdown { opacity: 0; visibility: hidden; transform: translateY(10px); transition: all 0.22s ease; }
+        .rnr-nav-group:hover .rnr-nav-dropdown { opacity: 1; visibility: visible; transform: translateY(0); }
+
+        /* CMS static page typography fallback */
+        .rnr-prose, .prose { overflow-wrap: anywhere; }
+        .rnr-prose img, .rnr-prose iframe, .rnr-prose video, .prose img, .prose iframe, .prose video { max-width: 100%; height: auto; }
+        .rnr-prose table, .prose table { display: block; max-width: 100%; overflow-x: auto; }
+        .rnr-prose h2 { font-size: 1.5rem; font-weight: 700; color: #0d1b2a; margin-bottom: 0.75rem; }
+        .rnr-prose h3 { font-size: 1.2rem; font-weight: 700; color: #0d1b2a; margin-bottom: 0.5rem; }
+        .rnr-prose p { color: #475569; line-height: 1.8; font-size: 1.05rem; }
+    </style>
+    @stack('styles')
+</head>
+<body class="antialiased flex flex-col min-h-screen">
+@include('partials.preloader')
+
+@php
+    $waNumber = preg_replace('/\D+/', '', $siteSettings['whatsapp_number'] ?? '917011830509');
+    $callPhone = $siteSettings['calling_phone'] ?? '+91 7011830509';
+    $telHref = 'tel:' . preg_replace('/\s+/', '', $callPhone);
+@endphp
+
+<!-- TOP MICRO UTILITY BAR -->
+<div class="bg-rnr-navy text-slate-300 text-[13.5px] border-b border-white/10 hidden md:block relative z-[60]">
+    <div class="max-w-7xl mx-auto px-4 py-2.5 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-5">
+            <span class="text-slate-300 truncate max-w-md">
+                <strong class="text-amber-400">Office:</strong> {{ $siteSettings['corporate_address'] ?? 'C-12/6, Cotton Jersey, Sector 85, NOIDA' }}
+            </span>
+        </div>
+        <div class="flex items-center gap-5">
+            <a href="{{ $telHref }}" class="hover:text-cyan-400 transition font-medium flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                {{ $callPhone }}
+            </a>
+            <a href="mailto:{{ $siteSettings['email'] ?? 'info@rnrinfra.in' }}" class="hover:text-cyan-400 transition">
+                {{ $siteSettings['email'] ?? 'info@rnrinfra.in' }}
+            </a>
+
+            <!-- Login Dropdown (Admin Login & Staff Login) -->
+            <div class="relative border-l border-white/15 pl-4" id="topLoginWrap">
+                <button type="button"
+                        id="topLoginBtn"
+                        aria-expanded="false"
+                        aria-haspopup="true"
+                        onclick="toggleTopLoginMenu(event)"
+                        class="text-slate-200 hover:text-cyan-400 font-semibold transition inline-flex items-center gap-1.5 py-0.5 cursor-pointer">
+                    <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                    <span>Login</span>
+                    <svg class="w-3.5 h-3.5 opacity-80 transition-transform" id="topLoginChevron" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <div id="topLoginMenu" class="hidden absolute right-0 top-full mt-2.5 w-60 bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200 p-2.5 space-y-2 z-[70]">
+                    <div class="px-2 pt-0.5 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100">
+                        Select Portal Login
+                    </div>
+                    <a href="{{ route('admin.login', ['type' => 'admin']) }}"
+                       class="flex items-center gap-3 w-full px-3.5 py-2.5 rounded-xl bg-rnr-dark hover:bg-gradient-to-r hover:from-teal-700 hover:to-cyan-500 text-white font-bold text-sm shadow-sm transition">
+                        <span class="w-8 h-8 rounded-lg bg-white/10 text-cyan-300 flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        </span>
+                        <span class="text-left leading-tight">
+                            <span class="block">Admin Login</span>
+                            <span class="block text-[11px] font-normal text-slate-300">Full Control Access</span>
+                        </span>
+                    </a>
+                    <a href="{{ route('admin.login', ['type' => 'staff']) }}"
+                       class="flex items-center gap-3 w-full px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-cyan-50 border border-slate-200 hover:border-cyan-300 text-rnr-dark font-bold text-sm transition">
+                        <span class="w-8 h-8 rounded-lg bg-cyan-500/15 text-rnr-teal flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        </span>
+                        <span class="text-left leading-tight">
+                            <span class="block">Staff Login</span>
+                            <span class="block text-[11px] font-normal text-slate-500">Team Member Portal</span>
+                        </span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- STICKY GLASS-NAVY NAVBAR (Housing / 99acres Hybrid) -->
+<header class="sticky top-0 z-50 bg-rnr-dark/95 backdrop-blur-md border-b border-white/10 shadow-lg">
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 h-[68px] sm:h-[78px] flex items-center justify-between gap-2 sm:gap-4">
+        <!-- Logo -->
+        <a href="{{ route('home') }}" class="flex items-center gap-2 sm:gap-3 shrink-0 group">
+            <img src="{{ asset($siteSettings['logo_white'] ?? 'uploads/brand/newlogo_white.png') }}"
+                 alt="{{ $siteSettings['site_name'] ?? 'RNR Infra' }}"
+                 fetchpriority="high"
+                 decoding="async"
+                 class="h-9 sm:h-11 w-auto max-w-[130px] sm:max-w-none object-contain transition-transform duration-300 group-hover:scale-105">
+        </a>
+
+        <!-- Desktop Mega Menu -->
+        <nav class="hidden lg:flex items-center gap-1 text-[15.5px] font-medium text-slate-200">
+            <a href="{{ route('home') }}" class="px-3.5 py-2 rounded-lg hover:text-cyan-400 hover:bg-white/5 transition {{ request()->routeIs('home') ? 'text-cyan-400 font-semibold' : '' }}">
+                Home
+            </a>
+
+            <!-- Projects Mega Dropdown -->
+            <div class="relative rnr-nav-group">
+                <a href="{{ route('properties.index') }}" class="px-3.5 py-2 rounded-lg hover:text-cyan-400 hover:bg-white/5 transition inline-flex items-center gap-1 {{ request()->routeIs('properties.*') ? 'text-cyan-400 font-semibold' : '' }}">
+                    Projects
+                    <svg class="w-4 h-4 opacity-75" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+                </a>
+                <div class="rnr-nav-dropdown absolute left-0 top-full pt-2 w-[600px]">
+                    <div class="bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200 p-6 grid grid-cols-3 gap-5">
+                        <div>
+                            <div class="text-xs font-bold uppercase tracking-wider text-rnr-teal mb-2.5 flex items-center gap-1.5">
+                                <span class="w-1.5 h-4 bg-cyan-500 rounded"></span> Commercial
+                            </div>
+                            <ul class="space-y-1.5 text-sm">
+                                @foreach($navCities as $c)
+                                    <li><a href="{{ route('properties.index', ['category' => 'commercial', 'city' => $c->slug]) }}" class="block py-1 hover:text-cyan-600 hover:translate-x-1 transition">{{ $c->name }} Commercial</a></li>
+                                @endforeach
+                                <li class="pt-1 border-t border-slate-100"><a href="{{ route('properties.commercial') }}" class="font-bold text-rnr-dark hover:text-cyan-600">All Commercial &rarr;</a></li>
+                            </ul>
+                        </div>
+                        <div>
+                            <div class="text-xs font-bold uppercase tracking-wider text-amber-600 mb-2.5 flex items-center gap-1.5">
+                                <span class="w-1.5 h-4 bg-amber-500 rounded"></span> Residential
+                            </div>
+                            <ul class="space-y-1.5 text-sm">
+                                @foreach($navCities as $c)
+                                    <li><a href="{{ route('properties.index', ['category' => 'residential', 'city' => $c->slug]) }}" class="block py-1 hover:text-cyan-600 hover:translate-x-1 transition">{{ $c->name }} Homes</a></li>
+                                @endforeach
+                                <li class="pt-1 border-t border-slate-100"><a href="{{ route('properties.residential') }}" class="font-bold text-rnr-dark hover:text-cyan-600">All Residential &rarr;</a></li>
+                            </ul>
+                        </div>
+                        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-100 flex flex-col justify-between">
+                            <div>
+                                <div class="text-xs font-bold uppercase tracking-wider text-indigo-700 mb-2">Studio Suites &amp; More</div>
+                                <ul class="space-y-1.5 text-sm">
+                                    <li><a href="{{ route('properties.studio') }}" class="block py-1 hover:text-cyan-600 font-medium">Studio Apartments</a></li>
+                                    <li><a href="{{ route('properties.index', ['status' => 'ready_to_move']) }}" class="block py-1 hover:text-cyan-600">Ready to Move</a></li>
+                                    <li><a href="{{ route('properties.index', ['status' => 'new_launch']) }}" class="block py-1 hover:text-cyan-600">New Launches</a></li>
+                                    <li><a href="{{ route('properties.index') }}" class="block py-1 font-bold text-cyan-700">Explore All</a></li>
+                                </ul>
+                            </div>
+                            <a href="https://wa.me/{{ $waNumber }}" target="_blank" class="mt-3 text-center text-xs font-bold bg-emerald-500 text-white py-2 px-3 rounded-lg hover:bg-emerald-600 transition">
+                                WhatsApp Advisory
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Research Dropdown -->
+            <div class="relative rnr-nav-group">
+                <a href="{{ route('page.knowledge') }}" class="px-3.5 py-2 rounded-lg hover:text-cyan-400 hover:bg-white/5 transition inline-flex items-center gap-1">
+                    Research
+                    <svg class="w-4 h-4 opacity-75" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+                </a>
+                <div class="rnr-nav-dropdown absolute left-0 top-full pt-2 w-64">
+                    <div class="bg-white text-slate-800 rounded-xl shadow-2xl border border-slate-200 p-2.5 space-y-1 text-sm">
+                        <a href="{{ route('page.diligence') }}" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-700 font-medium transition">Due Diligence Process</a>
+                        <a href="{{ route('page.knowledge') }}" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-700 font-medium transition">Knowledge Centre</a>
+                        <a href="{{ route('page.why-cre') }}" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-700 font-medium transition">Why Commercial Real Estate</a>
+                    </div>
+                </div>
+            </div>
+
+            <a href="{{ route('page.story') }}" class="px-3.5 py-2 rounded-lg hover:text-cyan-400 hover:bg-white/5 transition">Our Story</a>
+            <a href="{{ route('blog.index') }}" class="px-3.5 py-2 rounded-lg hover:text-cyan-400 hover:bg-white/5 transition {{ request()->routeIs('blog.*') ? 'text-cyan-400 font-semibold' : '' }}">Blog</a>
+            <a href="{{ route('page.careers') }}" class="px-3.5 py-2 rounded-lg hover:text-cyan-400 hover:bg-white/5 transition">Careers</a>
+        </nav>
+
+        <!-- Right Action Pills -->
+        <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            <!-- Saved / Shortlist Drawer Toggle -->
+            <button type="button" onclick="toggleSavedDrawer()" class="relative hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 text-sm font-semibold transition" title="Shortlisted Properties">
+                <svg class="w-4 h-4 text-rose-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                <span class="hidden md:inline">Saved</span>
+                <span id="rnrSavedCount" class="bg-cyan-500 text-rnr-navy font-bold text-xs px-1.5 py-0.5 rounded-full">0</span>
+            </button>
+
+            <a href="{{ route('contact') }}" class="rnr-btn-shine px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-600 hover:from-cyan-400 hover:to-teal-500 text-white font-bold text-xs sm:text-[15px] shadow-md shadow-cyan-500/25 transition hover:-translate-y-0.5 whitespace-nowrap">
+                Contact Us
+            </a>
+
+            <!-- Mobile Hamburger -->
+            <button type="button" onclick="document.getElementById('mobileMenu').classList.toggle('hidden')" class="lg:hidden p-2 rounded-lg text-white hover:bg-white/10">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="hidden lg:hidden bg-rnr-navy border-t border-white/10 px-4 py-4 space-y-2 text-base text-slate-200">
+        <a href="{{ route('home') }}" class="block py-2 px-3 rounded-lg hover:bg-white/5">Home</a>
+        <a href="{{ route('properties.index') }}" class="block py-2 px-3 rounded-lg hover:bg-white/5 font-semibold text-cyan-400">All Properties</a>
+        <div class="grid grid-cols-2 gap-2 pl-2">
+            <a href="{{ route('properties.commercial') }}" class="py-2 px-3 rounded-lg bg-white/5 text-sm">Commercial</a>
+            <a href="{{ route('properties.residential') }}" class="py-2 px-3 rounded-lg bg-white/5 text-sm">Residential</a>
+            <a href="{{ route('properties.studio') }}" class="py-2 px-3 rounded-lg bg-white/5 text-sm">Studio Suites</a>
+            <a href="{{ route('properties.city', 'noida') }}" class="py-2 px-3 rounded-lg bg-white/5 text-sm">Noida</a>
+            <a href="{{ route('properties.city', 'gurugram') }}" class="py-2 px-3 rounded-lg bg-white/5 text-sm">Gurugram</a>
+            <a href="{{ route('properties.city', 'goa') }}" class="py-2 px-3 rounded-lg bg-white/5 text-sm">Goa</a>
+        </div>
+        <a href="{{ route('page.story') }}" class="block py-2 px-3 rounded-lg hover:bg-white/5">Our Story</a>
+        <a href="{{ route('page.diligence') }}" class="block py-2 px-3 rounded-lg hover:bg-white/5">Due Diligence Process</a>
+        <a href="{{ route('page.knowledge') }}" class="block py-2 px-3 rounded-lg hover:bg-white/5">Knowledge Centre</a>
+        <a href="{{ route('page.why-cre') }}" class="block py-2 px-3 rounded-lg hover:bg-white/5">Why Commercial Real Estate</a>
+        <a href="{{ route('blog.index') }}" class="block py-2 px-3 rounded-lg hover:bg-white/5">Blog</a>
+        <a href="{{ route('page.careers') }}" class="block py-2 px-3 rounded-lg hover:bg-white/5">Careers</a>
+        <a href="{{ route('contact') }}" class="block py-2 px-3 rounded-lg bg-cyan-600 text-white font-bold text-center">Contact Us</a>
+        <button type="button" onclick="document.getElementById('mobileMenu').classList.add('hidden');toggleSavedDrawer()" class="w-full py-2 px-3 rounded-lg bg-white/5 hover:bg-white/10 text-slate-200 text-sm font-semibold text-center border border-white/10">
+            View Saved Properties
+        </button>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+            <a href="{{ route('admin.login', ['type' => 'admin']) }}" class="py-2 px-3 rounded-lg bg-white/10 hover:bg-white/20 text-white text-sm font-bold text-center">Admin Login</a>
+            <a href="{{ route('admin.login', ['type' => 'staff']) }}" class="py-2 px-3 rounded-lg bg-white/10 hover:bg-white/20 text-cyan-300 text-sm font-bold text-center">Staff Login</a>
+        </div>
+    </div>
+</header>
+
+<!-- PAGE CONTENT -->
+<main class="flex-1">
+    @yield('content')
+</main>
+
+<!-- FOOTER -->
+@include('partials.footer')
+
+<!-- FLOATING WHATSAPP CONCIERGE -->
+<div class="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-40 flex flex-col items-end gap-2.5">
+    <a href="https://wa.me/{{ $waNumber }}?text={{ rawurlencode('Hello RNR Infra, I would like property recommendations & brochures.') }}"
+       target="_blank" rel="noopener"
+       class="rnr-wa-pulse w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#25d366] text-white flex items-center justify-center shadow-2xl hover:scale-110 transition"
+       title="Chat on WhatsApp">
+        @include('partials.whatsapp-icon', ['class' => 'w-6 h-6 sm:w-7 sm:h-7'])
+    </a>
+</div>
+
+<!-- GLOBAL CALLBACK MODAL & SHORTLIST DRAWER -->
+@include('partials.callback-modal')
+
+<script>
+// Saved / Shortlist property system (Housing/99acres style local wishlist)
+(function() {
+    const KEY = 'rnr_saved_properties';
+    window.getSavedProps = function() {
+        try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch(e) { return []; }
+    };
+    window.updateSavedUI = function() {
+        const list = window.getSavedProps();
+        const badge = document.getElementById('rnrSavedCount');
+        if (badge) badge.textContent = list.length;
+        document.querySelectorAll('[data-save-slug]').forEach(btn => {
+            const slug = btn.getAttribute('data-save-slug');
+            const exists = list.some(i => i.slug === slug);
+            btn.classList.toggle('text-rose-500', exists);
+            btn.classList.toggle('bg-rose-50', exists);
+            btn.classList.toggle('text-slate-400', !exists);
+        });
+    };
+    window.toggleSaveProperty = function(slug, title, price, url, img) {
+        let list = window.getSavedProps();
+        const idx = list.findIndex(i => i.slug === slug);
+        if (idx >= 0) {
+            list.splice(idx, 1);
+        } else {
+            list.unshift({ slug, title, price, url, img });
+        }
+        localStorage.setItem(KEY, JSON.stringify(list.slice(0, 20)));
+        window.updateSavedUI();
+    };
+    window.toggleSavedDrawer = function() {
+        const drawer = document.getElementById('rnrSavedDrawer');
+        const box = document.getElementById('rnrSavedList');
+        const list = window.getSavedProps();
+        if (list.length === 0) {
+            box.innerHTML = '<div class="text-center py-12 text-slate-400 text-sm">No saved properties yet.<br>Click the heart icon on any card to shortlist!</div>';
+        } else {
+            box.innerHTML = list.map(p => `
+                <div class="flex gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50 items-center">
+                    <img src="${p.img}" class="w-16 h-14 object-cover rounded-lg shrink-0" alt="">
+                    <div class="flex-1 min-w-0">
+                        <a href="${p.url}" class="font-bold text-slate-900 text-xs block truncate hover:text-cyan-700">${p.title}</a>
+                        <div class="text-xs font-semibold text-teal-700 mt-0.5">${p.price}</div>
+                    </div>
+                    <button onclick="toggleSaveProperty('${p.slug}','','','','');toggleSavedDrawer();toggleSavedDrawer();" class="text-slate-400 hover:text-rose-600 text-xs font-bold px-2">&times;</button>
+                </div>
+            `).join('');
+        }
+        drawer.classList.toggle('hidden');
+    };
+    document.addEventListener('DOMContentLoaded', window.updateSavedUI);
+})();
+
+window.toggleTopLoginMenu = function(e) {
+    if (e) e.stopPropagation();
+    const menu = document.getElementById('topLoginMenu');
+    const btn = document.getElementById('topLoginBtn');
+    const chev = document.getElementById('topLoginChevron');
+    if (!menu || !btn) return;
+    const willOpen = menu.classList.contains('hidden');
+    menu.classList.toggle('hidden', !willOpen);
+    btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    if (chev) chev.classList.toggle('rotate-180', willOpen);
+};
+
+document.addEventListener('click', function(e) {
+    const wrap = document.getElementById('topLoginWrap');
+    const menu = document.getElementById('topLoginMenu');
+    const btn = document.getElementById('topLoginBtn');
+    const chev = document.getElementById('topLoginChevron');
+    if (menu && !menu.classList.contains('hidden') && wrap && !wrap.contains(e.target)) {
+        menu.classList.add('hidden');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+        if (chev) chev.classList.remove('rotate-180');
+    }
+});
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        const menu = document.getElementById('topLoginMenu');
+        const btn = document.getElementById('topLoginBtn');
+        const chev = document.getElementById('topLoginChevron');
+        if (menu && !menu.classList.contains('hidden')) {
+            menu.classList.add('hidden');
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+            if (chev) chev.classList.remove('rotate-180');
+        }
+    }
+});
+
+// Subtle scroll-triggered transform motion (never hides opacity)
+document.addEventListener('DOMContentLoaded', function() {
+    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const items = document.querySelectorAll('.rnr-scroll-pop');
+    if (!items.length) return;
+    const io = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('is-inview');
+                io.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.06, rootMargin: '60px 0px' });
+    items.forEach(el => io.observe(el));
+});
+</script>
+@stack('scripts')
+</body>
+</html>

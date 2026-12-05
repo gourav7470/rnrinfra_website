@@ -1,0 +1,263 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\City;
+use App\Models\Property;
+use App\Models\SiteSetting;
+use App\Models\User;
+use App\Support\PortalCache;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Hash;
+use Tests\TestCase;
+
+class PreloaderAndPerformanceTest extends TestCase
+{
+    use DatabaseTransactions;
+
+    public function test_public_layout_renders_branded_logo_loader_and_local_css(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertStatus(200)
+            ->assertSee('id="rnrPageLoader"', false)
+            ->assertSee('MIN_DISPLAY_MS = 1000', false)
+            ->assertSee('newlogo_white.png', false)
+            ->assertSee('css/rnr-tailwind.css', false)
+            ->assertSee('loading="lazy"', false)
+            ->assertSee('viewBox="0 0 16 16"', false)
+            ->assertSee('id="topLoginBtn"', false)
+            ->assertSee('Admin Login', false)
+            ->assertSee('Staff Login', false)
+            ->assertDontSee('Admin Panel', false)
+            ->assertDontSee('Request VIP Callback', false)
+            ->assertDontSee('cdn.tailwindcss.com', false);
+    }
+
+    public function test_admin_and_staff_login_modes_render_cleanly(): void
+    {
+        $this->get('/admin/login?type=admin')
+            ->assertStatus(200)
+            ->assertSee('Admin Login')
+            ->assertSee('Staff Login')
+            ->assertSee('Sign In as Admin');
+
+        $this->get('/admin/login?type=staff')
+            ->assertStatus(200)
+            ->assertSee('Admin Login')
+            ->assertSee('Staff Login')
+            ->assertSee('Sign In as Staff');
+
+        // A signed-in Staff member opening ?type=admin can switch to Admin Login without being forced back to /admin
+        $staff = User::create([
+            'name' => 'Switch Test Staff',
+            'email' => 'switch.staff@rnrinfra.in',
+            'password' => Hash::make('Switch@123'),
+            'role' => User::ROLE_STAFF,
+            'is_admin' => false,
+            'is_active' => true,
+            'permissions' => ['properties'],
+        ]);
+        $this->actingAs($staff)->get('/admin/login?type=admin')
+            ->assertStatus(200)
+            ->assertSee('Switch Test Staff')
+            ->assertSee('Sign In as Admin');
+    }
+
+    public function test_youtube_social_setting_renders_in_admin_and_footer(): void
+    {
+        $admin = User::where('role', 'admin')->firstOrFail();
+
+        $this->actingAs($admin)->get('/admin/settings')
+            ->assertStatus(200)
+            ->assertSee('settings[youtube_url]', false);
+
+        SiteSetting::where('key', 'youtube_url')->update(['value' => 'https://www.youtube.com/@rnrinfra']);
+        SiteSetting::flushCache();
+
+        $this->get('/')
+            ->assertStatus(200)
+            ->assertSee('https://www.youtube.com/@rnrinfra', false)
+            ->assertSee('title="YouTube"', false);
+
+        SiteSetting::flushCache();
+    }
+
+    public function test_portal_cache_builds_and_flushes_home_payload(): void
+    {
+        PortalCache::flushPublic();
+        $data = PortalCache::homeData();
+
+        $this->assertArrayHasKey('cities', $data);
+        $this->assertArrayHasKey('featuredProperties', $data);
+        $this->assertArrayHasKey('totalCount', $data);
+        $this->assertGreaterThan(0, $data['totalCount']);
+
+        PortalCache::flushPublic();
+    }
+
+    public function test_newly_added_property_appears_at_top_and_add_button_exists_for_admin_and_staff(): void
+    {
+        $admin = User::where('role', 'admin')->firstOrFail();
+        $staff = User::create([
+            'name' => 'Temp Test Staff',
+            'email' => 'temp.staff.test@rnrinfra.in',
+            'password' => Hash::make('TempStaff@123'),
+            'role' => User::ROLE_STAFF,
+            'is_admin' => false,
+            'is_active' => true,
+            'permissions' => ['properties'],
+        ]);
+
+        // Both Admin and Staff (with properties permission) see the + Add button on /admin/properties
+        $this->actingAs($admin)->get('/admin/properties')
+            ->assertStatus(200)
+            ->assertSee('+ Add')
+            ->assertSee(route('admin.properties.create'), false);
+
+        $this->actingAs($staff)->get('/admin/properties')
+            ->assertStatus(200)
+            ->assertSee('+ Add')
+            ->assertSee(route('admin.properties.create'), false);
+
+        $city = City::firstOrFail();
+        $title = 'Test Top Priority Skyline Tower';
+
+        $this->actingAs($staff)->post('/admin/properties', [
+            'title' => $title,
+            'city_id' => $city->id,
+            'category' => 'commercial',
+            'listing_status' => 'new_launch',
+            'price_display' => '₹1.10 Cr*',
+            'price_numeric' => '11000000',
+            'is_active' => 1,
+        ])->assertRedirect();
+
+        // 1. Top of Homepage Featured Portfolio
+        $homeData = PortalCache::homeData();
+        $this->assertSame($title, $homeData['featuredProperties']->first()?->title);
+
+        // 2. Top of Public /properties page
+        $publicProps = $this->get('/properties')->assertStatus(200)->viewData('properties');
+        $this->assertSame($title, $publicProps->first()?->title);
+
+        // 3. Top of Admin/Staff /admin/properties table
+        $adminProps = $this->actingAs($admin)->get('/admin/properties')->assertStatus(200)->viewData('properties');
+        $this->assertSame($title, $adminProps->first()?->title);
+
+        PortalCache::flushPublic();
+    }
+
+    public function test_multiple_property_videos_upload_render_and_delete_cleanly(): void
+    {
+        $admin = User::where('role', 'admin')->firstOrFail();
+        $city = City::firstOrFail();
+
+        $this->actingAs($admin)->get('/admin/properties/create')
+            ->assertStatus(200)
+            ->assertSee('name="video_files[]"', false)
+            ->assertSee('name="video_urls"', false);
+
+        $vid1 = UploadedFile::fake()->create('walkthrough-one.mp4', 128, 'video/mp4');
+        $vid2 = UploadedFile::fake()->create('walkthrough-two.webm', 96, 'video/webm');
+
+        $title = 'Test Video Enabled Luxury Plaza';
+        $uploadedFiles = [];
+
+        try {
+            $this->actingAs($admin)->post('/admin/properties', [
+                'title' => $title,
+                'city_id' => $city->id,
+                'category' => 'commercial',
+                'listing_status' => 'new_launch',
+                'price_display' => '₹1.50 Cr*',
+                'price_numeric' => '15000000',
+                'is_active' => 1,
+                'video_files' => [$vid1, $vid2],
+                'video_urls' => "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+            ])->assertRedirect();
+
+            $property = Property::with('videos')->where('title', $title)->firstOrFail();
+            $this->assertCount(3, $property->videos);
+
+            foreach ($property->videos as $v) {
+                if ($v->video_type === 'upload') {
+                    $full = public_path($v->video_path);
+                    $this->assertFileExists($full);
+                    $uploadedFiles[] = $full;
+                }
+            }
+
+            // Admin edit page renders saved videos & delete button
+            $this->actingAs($admin)->get(route('admin.properties.edit', $property))
+                ->assertStatus(200)
+                ->assertSee('Saved Videos (3)')
+                ->assertSee('https://www.youtube.com/embed/dQw4w9WgXcQ', false);
+
+            // Public detail page renders uploaded HTML5 videos and YouTube embed
+            $this->get(route('properties.show', $property->slug))
+                ->assertStatus(200)
+                ->assertSee('Project Walkthrough &amp; Videos (3)', false)
+                ->assertSee('<video', false)
+                ->assertSee('https://www.youtube.com/embed/dQw4w9WgXcQ', false);
+
+            // Deleting one uploaded video removes both DB record and file
+            $firstUpload = $property->videos->firstWhere('video_type', 'upload');
+            $firstFullPath = public_path($firstUpload->video_path);
+            $this->actingAs($admin)->delete(route('admin.property-videos.destroy', $firstUpload))
+                ->assertRedirect();
+            $this->assertDatabaseMissing('property_videos', ['id' => $firstUpload->id]);
+            $this->assertFileDoesNotExist($firstFullPath);
+
+            PortalCache::flushPublic();
+        } finally {
+            foreach ($uploadedFiles as $path) {
+                if (is_file($path)) {
+                    @unlink($path);
+                }
+            }
+        }
+    }
+
+    public function test_login_validation_password_toggle_and_mobile_responsive_safeguards(): void
+    {
+        $admin = User::where('role', 'admin')->where('is_active', true)->firstOrFail();
+
+        // Unknown account shows expected validation message
+        $this->post(route('admin.login.post'), [
+            'email' => 'missing-account@rnrinfra.in',
+            'password' => 'wrong-password',
+        ])->assertSessionHasErrors('email');
+
+        // Live Admin credentials authenticate cleanly and reach dashboard
+        $this->post(route('admin.login.post'), [
+            'email' => $admin->email,
+            'password' => 'RnrAdmin@2026',
+        ])->assertRedirect(route('admin.dashboard'));
+        $this->assertAuthenticatedAs($admin);
+
+        // Login page includes Show/Hide password toggle
+        $this->post(route('admin.logout'))->assertRedirect(route('admin.login'));
+        $this->get(route('admin.login'))
+            ->assertStatus(200)
+            ->assertSee('id="loginPasswordInput"', false)
+            ->assertSee('Toggle password visibility', false);
+
+        // Public pages include overflow-x: clip and responsive min-w-0 grid/spec safeguards
+        $this->get(route('home'))
+            ->assertStatus(200)
+            ->assertSee('overflow-x: clip', false)
+            ->assertSee('View Saved Properties', false);
+
+        $this->get(route('properties.index'))
+            ->assertStatus(200)
+            ->assertSee('id="propertiesResultsArea" class="lg:col-span-9 min-w-0"', false);
+
+        $property = Property::where('is_active', true)->firstOrFail();
+        $this->get(route('properties.show', $property->slug))
+            ->assertStatus(200)
+            ->assertSee('lg:col-span-8 min-w-0', false)
+            ->assertSee('break-all sm:break-words', false);
+    }
+}

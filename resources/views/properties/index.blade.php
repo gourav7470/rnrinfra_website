@@ -1,0 +1,178 @@
+@extends('layouts.app')
+
+@section('title', ($activeCity ? $activeCity->name . ' Properties' : 'Verified Properties') . ' — RNR Infra')
+
+@section('content')
+<!-- COMPACT HEADER BANNER -->
+<section id="propertiesBannerSection" class="bg-gradient-to-r from-rnr-navy via-rnr-dark to-rnr-slate text-white py-7 sm:py-10 border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="min-w-0">
+            <div class="text-xs sm:text-sm font-bold uppercase tracking-widest text-cyan-400 mb-1">
+                RNR Portfolio &bull; {{ $properties->total() }} {{ Str::plural('Result', $properties->total()) }}
+            </div>
+            <h1 class="text-2xl sm:text-4xl font-extrabold break-words">
+                @if($category) {{ ucfirst($category) }} @endif
+                Properties
+                @if($activeCity) in {{ $activeCity->name }} @else Across India @endif
+            </h1>
+            @if($keyword)
+                <p class="text-sm text-slate-300 mt-1">Showing results matching: <strong class="text-white">"{{ $keyword }}"</strong></p>
+            @endif
+        </div>
+        <div class="flex flex-wrap gap-2">
+            @foreach($cities as $c)
+                <a href="{{ route('properties.index', array_merge(request()->except('page'), ['city' => $c->slug])) }}"
+                   class="px-4 py-1.5 rounded-full text-sm font-bold border transition {{ $citySlug === $c->slug ? 'bg-cyan-500 text-rnr-navy border-cyan-400' : 'bg-white/5 text-slate-200 border-white/15 hover:bg-white/15' }}">
+                    {{ $c->name }}
+                </a>
+            @endforeach
+            <a href="{{ route('properties.index') }}" class="px-4 py-1.5 rounded-full text-sm font-semibold bg-white/5 text-slate-300 border border-white/10 hover:text-white">Reset All</a>
+        </div>
+    </div>
+</section>
+
+<!-- 99ACRES / HOUSING TWO-COLUMN FILTER + LISTING GRID -->
+<section class="max-w-7xl mx-auto px-3.5 sm:px-4 py-7 sm:py-10">
+    <div class="grid lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+
+        <!-- LEFT STICKY FILTER SIDEBAR -->
+        <aside class="lg:col-span-3 min-w-0 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm lg:sticky lg:top-24">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+                <h2 class="font-bold text-lg text-rnr-dark">Filter Properties</h2>
+                <a href="{{ route('properties.index') }}" class="text-sm font-semibold text-rnr-teal hover:underline">Clear</a>
+            </div>
+
+            <form id="propertiesFilterForm" action="{{ route('properties.index') }}" method="GET" class="space-y-4 text-sm">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1.5">Search Keyword</label>
+                    <input type="text" name="keyword" value="{{ $keyword }}" placeholder="Project, Builder, Commercial, Sector..."
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-cyan-500 outline-none">
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1.5">City</label>
+                    <select name="city" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:border-cyan-500 outline-none">
+                        <option value="">All Cities</option>
+                        @foreach($cities as $c)
+                            <option value="{{ $c->slug }}" {{ $citySlug === $c->slug ? 'selected' : '' }}>{{ $c->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1.5">Property Type</label>
+                    <select name="category" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:border-cyan-500 outline-none">
+                        <option value="">All Property Types</option>
+                        <option value="commercial" {{ $category === 'commercial' ? 'selected' : '' }}>Commercial Retail &amp; Office</option>
+                        <option value="residential" {{ $category === 'residential' ? 'selected' : '' }}>Residential Luxury Homes</option>
+                        <option value="studio" {{ $category === 'studio' ? 'selected' : '' }}>Studio Suites</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1.5">Listing Status</label>
+                    <select name="status" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:border-cyan-500 outline-none">
+                        <option value="">All Statuses</option>
+                        <option value="for_sale" {{ $status === 'for_sale' ? 'selected' : '' }}>For Sale</option>
+                        <option value="new_launch" {{ $status === 'new_launch' ? 'selected' : '' }}>New Launch</option>
+                        <option value="ready_to_move" {{ $status === 'ready_to_move' ? 'selected' : '' }}>Ready to Move</option>
+                        <option value="for_lease" {{ $status === 'for_lease' ? 'selected' : '' }}>Pre-Leased / Lease</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1.5">Developer / Builder</label>
+                    <select name="builder" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:border-cyan-500 outline-none">
+                        <option value="">All Tier-1 Builders</option>
+                        @foreach($builders as $b)
+                            <option value="{{ $b }}" {{ $builder === $b ? 'selected' : '' }}>{{ $b }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1.5">Min Budget</label>
+                        <select name="min_price" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white outline-none">
+                            <option value="">No Min</option>
+                            <option value="3000000" {{ (int) $minPrice === 3000000 ? 'selected' : '' }}>₹30 Lac+</option>
+                            <option value="5000000" {{ (int) $minPrice === 5000000 ? 'selected' : '' }}>₹50 Lac+</option>
+                            <option value="10000000" {{ (int) $minPrice === 10000000 ? 'selected' : '' }}>₹1 Cr+</option>
+                            <option value="30000000" {{ (int) $minPrice === 30000000 ? 'selected' : '' }}>₹3 Cr+</option>
+                            <option value="50000000" {{ (int) $minPrice === 50000000 ? 'selected' : '' }}>₹5 Cr+</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1.5">Max Budget</label>
+                        <select name="max_price" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white outline-none">
+                            <option value="">No Max</option>
+                            <option value="5000000" {{ (int) $maxPrice === 5000000 ? 'selected' : '' }}>₹50 Lac</option>
+                            <option value="10000000" {{ (int) $maxPrice === 10000000 ? 'selected' : '' }}>₹1 Cr</option>
+                            <option value="30000000" {{ (int) $maxPrice === 30000000 ? 'selected' : '' }}>₹3 Cr</option>
+                            <option value="50000000" {{ (int) $maxPrice === 50000000 ? 'selected' : '' }}>₹5 Cr</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1.5">Sort Results</label>
+                    <select name="sort" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white outline-none">
+                        <option value="newest" {{ $sort === 'newest' ? 'selected' : '' }}>Newest Added</option>
+                        <option value="featured" {{ $sort === 'featured' ? 'selected' : '' }}>Featured First</option>
+                        <option value="price_asc" {{ $sort === 'price_asc' ? 'selected' : '' }}>Price: Low to High</option>
+                        <option value="price_desc" {{ $sort === 'price_desc' ? 'selected' : '' }}>Price: High to Low</option>
+                    </select>
+                </div>
+
+                <div class="text-xs text-slate-400 pt-1">
+                    Results update automatically as you type or select filters.
+                </div>
+            </form>
+        </aside>
+
+        <!-- RIGHT PROPERTIES GRID -->
+        <div id="propertiesResultsArea" class="lg:col-span-9 min-w-0">
+            @if($properties->count() > 0)
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                    @foreach($properties as $property)
+                        @include('partials.property-card', ['property' => $property])
+                    @endforeach
+                </div>
+
+                <div class="mt-10">
+                    {{ $properties->links() }}
+                </div>
+            @else
+                <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center mb-10 shadow-sm">
+                    <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-xl">!</div>
+                    <h2 class="text-xl font-extrabold text-rnr-dark mb-1">No exact match for that tight filter combination</h2>
+                    <p class="text-sm text-slate-500 max-w-lg mx-auto mb-5">
+                        Try relaxing the budget filter or explore our closest verified recommendations below:
+                    </p>
+                    <a href="{{ route('properties.index') }}" class="inline-block px-5 py-2.5 rounded-xl bg-rnr-dark text-white text-xs font-bold hover:bg-cyan-600 transition">
+                        Show All Verified Projects &rarr;
+                    </a>
+                </div>
+
+                @if($suggestions->count() > 0)
+                    <h3 class="text-lg font-extrabold text-rnr-dark mb-4">Recommended Alternative Projects</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                        @foreach($suggestions as $property)
+                            @include('partials.property-card', ['property' => $property])
+                        @endforeach
+                    </div>
+                @endif
+            @endif
+        </div>
+    </div>
+</section>
+
+@push('scripts')
+@include('partials.auto-filter-script', [
+    'formId' => 'propertiesFilterForm',
+    'targets' => ['propertiesBannerSection', 'propertiesResultsArea'],
+    'loadingTarget' => 'propertiesResultsArea',
+    'debounceMs' => 250,
+])
+@endpush
+@endsection
