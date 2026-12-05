@@ -1,0 +1,34 @@
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
+    RewriteEngine On
+
+    # Allow cPanel AutoSSL / ACME verification and CGI endpoints
+    RewriteCond %{REQUEST_URI} ^/(\.well-known|cgi-bin)(/|$) [NC]
+    RewriteRule ^ - [L]
+
+    # Block access to hidden dotfiles and directories (.env, .git, .cpanel.yml, etc.)
+    RewriteRule (?:^|/)\. - [F,L]
+
+    # Block direct web access to Laravel internal directories and root project files
+    RewriteRule ^(app|bootstrap|config|database|node_modules|resources|routes|storage|tests|vendor)(/|$) - [F,L,NC]
+    RewriteRule ^(artisan|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml|server\.php|START_RNR_WEBSITE\.bat|README\.md|tailwind\.rnr\.config\.js|vite\.config\.js)$ - [F,L,NC]
+    RewriteRule \.(env|log|sql|sqlite|db|bak|yml|yaml|lock|sh|bat)$ - [F,L,NC]
+
+    # Forward all other requests to Laravel's /public directory
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Fallback protection if mod_rewrite is unavailable
+<FilesMatch "^\.(env|git|cpanel\.yml|htaccess|htpasswd)|^(composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml|artisan|server\.php)$|\.(log|sql|sqlite|db|bak|yml|yaml|lock|sh|bat)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

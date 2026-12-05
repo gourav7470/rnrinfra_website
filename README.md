@@ -133,6 +133,27 @@ npm install
 npm run build
 ```
 
+> Compiled Vite assets in `public/build/` (alongside `public/css/rnr-tailwind.css`) are committed so shared/cPanel servers do not require Node.js.
+
+---
+
+## cPanel Deployment (`public_html`)
+
+This repository includes [`.cpanel.yml`](.cpanel.yml) and a root [`.htaccess`](.htaccess) configured for single-folder cPanel deployment into `$HOME/public_html`:
+
+- **Root `.htaccess`:** Forwards incoming web requests to `public/` while blocking direct HTTP access to dotfiles (`.env`, `.git`, `.cpanel.yml`) and internal Laravel directories (`app/`, `bootstrap/`, `config/`, `database/`, `resources/`, `routes/`, `storage/`, `tests/`, `vendor/`), while allowing `.well-known/` for cPanel AutoSSL.
+- **`.cpanel.yml`:** Syncs the repository into `$HOME/public_html` (preserving `.env`, `storage/` runtime files, `vendor/`, and existing uploaded media), ensures writable `storage/` and `bootstrap/cache/` permissions, runs `composer install --no-dev --optimize-autoloader --no-interaction` if Composer is installed on cPanel, and runs `php artisan config:cache`, `view:cache`, and `migrate --force` once `.env` and `vendor/` exist.
+
+### First-Time cPanel Setup Steps
+1. In **cPanel » Git™ Version Control**, create/clone `https://github.com/gourav7470/rnrinfra_website.git` (for example in `/home/<user>/repositories/rnrinfra_website`) and click **Deploy HEAD Commit**.
+2. In `$HOME/public_html`, create `.env` (copied from `.env.example`), set `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, `APP_KEY` (`php artisan key:generate` or copy a generated `base64:...` key), and your cPanel MySQL database credentials.
+3. If your cPanel server does not provide Composer CLI, upload `vendor/` (generated via `composer install --no-dev --optimize-autoloader`) into `$HOME/public_html/vendor/`.
+4. Run database migrations & initial seed once (via cPanel Terminal/SSH or re-deploying `.cpanel.yml` after `.env` is saved):
+   ```bash
+   php artisan migrate --force
+   php artisan db:seed --force
+   ```
+
 ---
 
 ## Default Admin Credentials
