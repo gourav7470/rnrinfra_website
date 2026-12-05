@@ -8,3 +8,4 @@ deployment:
     - 'chmod -R 775 "$DEPLOYPATH/storage" "$DEPLOYPATH/bootstrap/cache" || true'
     - 'cd "$DEPLOYPATH" && if command -v composer >/dev/null 2>&1; then COMPOSER_MEMORY_LIMIT=-1 composer install --no-dev --optimize-autoloader --no-interaction; elif [ -x /opt/cpanel/composer/bin/composer ]; then COMPOSER_MEMORY_LIMIT=-1 /opt/cpanel/composer/bin/composer install --no-dev --optimize-autoloader --no-interaction; elif [ -f "$HOME/composer.phar" ]; then COMPOSER_MEMORY_LIMIT=-1 php "$HOME/composer.phar" install --no-dev --optimize-autoloader --no-interaction; fi'
     - 'cd "$DEPLOYPATH" && if [ -f ".env" ] && [ -f "vendor/autoload.php" ]; then php artisan package:discover --ansi --no-interaction && php artisan config:clear && php artisan route:clear && php artisan view:clear && php artisan config:cache && php artisan view:cache && php artisan migrate --force; fi'
+
