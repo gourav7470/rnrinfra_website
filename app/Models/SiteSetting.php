@@ -16,9 +16,17 @@ class SiteSetting extends Model
 
     public static function allAsMap(): array
     {
-        return Cache::remember('rnr_site_settings_map', 3600, function () {
-            return static::query()->pluck('value', 'key')->toArray();
-        });
+        $cached = Cache::get('rnr_site_settings_map');
+        if (is_array($cached) && $cached !== []) {
+            return $cached;
+        }
+
+        $map = static::query()->pluck('value', 'key')->toArray();
+        if ($map !== []) {
+            Cache::put('rnr_site_settings_map', $map, 3600);
+        }
+
+        return $map;
     }
 
     public static function getValue(string $key, mixed $default = null): mixed

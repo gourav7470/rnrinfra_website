@@ -18,7 +18,7 @@
 
     <div class="relative z-10 w-full max-w-6xl mx-auto px-3.5 sm:px-4 pt-12 pb-16 md:pt-20 md:pb-24 text-center">
         <p class="inline-block px-4 sm:px-5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/25 text-[11px] sm:text-sm md:text-[15px] font-semibold uppercase tracking-[0.16em] sm:tracking-[0.22em] text-cyan-200 mb-3.5 sm:mb-4 shadow-lg rnr-animate-in">
-            {{ $siteSettings['hero_subtitle'] ?: 'FIND THE BEST PROPERTIES HERE!' }}
+            {{ ($siteSettings['hero_subtitle'] ?? null) ?: 'FIND THE BEST PROPERTIES HERE!' }}
         </p>
         <h1 class="text-[28px] sm:text-5xl md:text-[56px] font-extrabold text-white tracking-tight leading-tight mb-6 sm:mb-8 drop-shadow-[0_4px_20px_rgba(0,0,0,0.75)] rnr-animate-in break-words">
             {{ $siteSettings['hero_title'] ?? 'Your Trusted Real Estate Partner' }}

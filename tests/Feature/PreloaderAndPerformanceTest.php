@@ -260,4 +260,19 @@ class PreloaderAndPerformanceTest extends TestCase
             ->assertSee('lg:col-span-8 min-w-0', false)
             ->assertSee('break-all sm:break-words', false);
     }
+
+    public function test_homepage_renders_safely_when_site_settings_are_empty(): void
+    {
+        SiteSetting::query()->delete();
+        SiteSetting::flushCache();
+
+        $this->assertSame([], SiteSetting::allAsMap());
+
+        $this->get(route('home'))
+            ->assertStatus(200)
+            ->assertSee('FIND THE BEST PROPERTIES HERE!')
+            ->assertSee('Your Trusted Real Estate Partner');
+
+        SiteSetting::flushCache();
+    }
 }

@@ -35,12 +35,21 @@ class PortalCache
         }
 
         try {
-            $data = Cache::remember('rnr_nav_cities', 1800, function () {
-                return City::query()
-                    ->withCount(['properties' => fn ($q) => $q->where('is_active', true)])
-                    ->orderBy('sort_order')
-                    ->get();
-            });
+            $cached = Cache::get('rnr_nav_cities');
+            if ($cached instanceof \Illuminate\Support\Collection && $cached->isNotEmpty()) {
+                $req?->attributes->set('_rnr_nav_cities', $cached);
+                return $cached;
+            }
+
+            $data = City::query()
+                ->withCount(['properties' => fn ($q) => $q->where('is_active', true)])
+                ->orderBy('sort_order')
+                ->get();
+
+            if ($data->isNotEmpty()) {
+                Cache::put('rnr_nav_cities', $data, 1800);
+            }
+
             $req?->attributes->set('_rnr_nav_cities', $data);
             return $data;
         } catch (\Throwable) {
@@ -59,58 +68,67 @@ class PortalCache
 
     public static function homeData(): array
     {
-        return Cache::remember('rnr_home_payload', 600, function () {
-            $cities = self::navCities();
+        $cached = Cache::get('rnr_home_payload');
+        if (is_array($cached) && (($cached['totalCount'] ?? 0) > 0 || ($cached['cities'] ?? collect())->isNotEmpty())) {
+            return $cached;
+        }
 
-            $featuredProperties = Property::query()
-                ->with('city')
-                ->withCount(['images', 'videos'])
-                ->where('is_active', true)
-                ->orderByRaw('CASE WHEN sort_order <= 0 THEN 0 ELSE 1 END')
-                ->orderByRaw('DATE(created_at) DESC')
-                ->orderByRaw('CASE WHEN sort_order <= 0 THEN sort_order ELSE 0 END ASC')
-                ->orderByDesc('is_featured')
-                ->orderBy('sort_order')
-                ->orderByDesc('id')
-                ->limit(15)
-                ->get();
+        $cities = self::navCities();
 
-            $counts = Property::query()
-                ->where('is_active', true)
-                ->selectRaw("
-                    COUNT(*) as total_count,
-                    SUM(CASE WHEN category = 'commercial' THEN 1 ELSE 0 END) as commercial_count,
-                    SUM(CASE WHEN category = 'residential' THEN 1 ELSE 0 END) as residential_count,
-                    SUM(CASE WHEN is_studio = 1 OR category = 'studio' THEN 1 ELSE 0 END) as studio_count
-                ")
-                ->first();
+        $featuredProperties = Property::query()
+            ->with('city')
+            ->withCount(['images', 'videos'])
+            ->where('is_active', true)
+            ->orderByRaw('CASE WHEN sort_order <= 0 THEN 0 ELSE 1 END')
+            ->orderByRaw('DATE(created_at) DESC')
+            ->orderByRaw('CASE WHEN sort_order <= 0 THEN sort_order ELSE 0 END ASC')
+            ->orderByDesc('is_featured')
+            ->orderBy('sort_order')
+            ->orderByDesc('id')
+            ->limit(15)
+            ->get();
 
-            $builders = Property::query()
-                ->where('is_active', true)
-                ->whereNotNull('builder_name')
-                ->selectRaw('builder_name, COUNT(*) as project_count')
-                ->groupBy('builder_name')
-                ->orderByDesc('project_count')
-                ->limit(8)
-                ->get();
+        $counts = Property::query()
+            ->where('is_active', true)
+            ->selectRaw("
+                COUNT(*) as total_count,
+                SUM(CASE WHEN category = 'commercial' THEN 1 ELSE 0 END) as commercial_count,
+                SUM(CASE WHEN category = 'residential' THEN 1 ELSE 0 END) as residential_count,
+                SUM(CASE WHEN is_studio = 1 OR category = 'studio' THEN 1 ELSE 0 END) as studio_count
+            ")
+            ->first();
 
-            $latestPosts = Post::query()
-                ->where('is_published', true)
-                ->orderByDesc('published_at')
-                ->limit(3)
-                ->get();
+        $builders = Property::query()
+            ->where('is_active', true)
+            ->whereNotNull('builder_name')
+            ->selectRaw('builder_name, COUNT(*) as project_count')
+            ->groupBy('builder_name')
+            ->orderByDesc('project_count')
+            ->limit(8)
+            ->get();
 
-            return [
-                'cities' => $cities,
-                'featuredProperties' => $featuredProperties,
-                'commercialCount' => (int) ($counts->commercial_count ?? 0),
-                'residentialCount' => (int) ($counts->residential_count ?? 0),
-                'studioCount' => (int) ($counts->studio_count ?? 0),
-                'totalCount' => (int) ($counts->total_count ?? 0),
-                'builders' => $builders,
-                'latestPosts' => $latestPosts,
-            ];
-        });
+        $latestPosts = Post::query()
+            ->where('is_published', true)
+            ->orderByDesc('published_at')
+            ->limit(3)
+            ->get();
+
+        $payload = [
+            'cities' => $cities,
+            'featuredProperties' => $featuredProperties,
+            'commercialCount' => (int) ($counts->commercial_count ?? 0),
+            'residentialCount' => (int) ($counts->residential_count ?? 0),
+            'studioCount' => (int) ($counts->studio_count ?? 0),
+            'totalCount' => (int) ($counts->total_count ?? 0),
+            'builders' => $builders,
+            'latestPosts' => $latestPosts,
+        ];
+
+        if ($payload['totalCount'] > 0 || $cities->isNotEmpty()) {
+            Cache::put('rnr_home_payload', $payload, 600);
+        }
+
+        return $payload;
     }
 
     public static function flushPublic(): void
