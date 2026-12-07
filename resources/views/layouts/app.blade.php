@@ -6,6 +6,9 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', ($siteSettings['site_name'] ?? 'RNR Infra') . ' — Verified Commercial & Luxury Real Estate')</title>
     <meta name="description" content="@yield('meta_description', $siteSettings['tagline'] ?? 'Trusted RERA-verified Commercial, Residential & Studio real estate investments across Noida, Gurugram, Mumbai, Pune & Goa.')">
+    <link rel="icon" type="image/png" sizes="180x180" href="{{ asset('uploads/brand/favicon.png') }}">
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
+    <link rel="apple-touch-icon" href="{{ asset('uploads/brand/favicon.png') }}">
     <link rel="preload" as="image" href="{{ asset($siteSettings['logo_white'] ?? 'uploads/brand/newlogo_white.png') }}" fetchpriority="high">
     <link rel="stylesheet" href="{{ asset('css/rnr-tailwind.css') }}?v={{ @filemtime(public_path('css/rnr-tailwind.css')) ?: '1' }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">

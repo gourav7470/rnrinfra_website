@@ -25,6 +25,8 @@ class PreloaderAndPerformanceTest extends TestCase
             ->assertSee('MIN_DISPLAY_MS = 1000', false)
             ->assertSee('newlogo_white.png', false)
             ->assertSee('css/rnr-tailwind.css', false)
+            ->assertSee('uploads/brand/favicon.png', false)
+            ->assertSee('favicon.ico', false)
             ->assertSee('loading="lazy"', false)
             ->assertSee('viewBox="0 0 16 16"', false)
             ->assertSee('id="topLoginBtn"', false)
