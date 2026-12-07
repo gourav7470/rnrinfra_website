@@ -225,7 +225,7 @@
                 {{ $siteSettings['email'] ?? 'info@rnrinfra.in' }}
             </a>
 
-            <!-- Login Dropdown (Admin Login & Staff Login) -->
+            <!-- Login Dropdown (Admin Login & Staff Login on click) -->
             <div class="relative border-l border-white/15 pl-4" id="topLoginWrap">
                 <button type="button"
                         id="topLoginBtn"
@@ -235,12 +235,8 @@
                         class="text-slate-200 hover:text-cyan-400 font-semibold transition inline-flex items-center gap-1.5 py-0.5 cursor-pointer">
                     <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
                     <span>Login</span>
-                    <svg class="w-3.5 h-3.5 opacity-80 transition-transform" id="topLoginChevron" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
                 </button>
                 <div id="topLoginMenu" class="hidden absolute right-0 top-full mt-2.5 w-60 bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200 p-2.5 space-y-2 z-[70]">
-                    <div class="px-2 pt-0.5 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100">
-                        Select Portal Login
-                    </div>
                     <a href="{{ route('admin.login', ['type' => 'admin']) }}"
                        class="flex items-center gap-3 w-full px-3.5 py-2.5 rounded-xl bg-rnr-dark hover:bg-gradient-to-r hover:from-teal-700 hover:to-cyan-500 text-white font-bold text-sm shadow-sm transition">
                         <span class="w-8 h-8 rounded-lg bg-white/10 text-cyan-300 flex items-center justify-center shrink-0">
@@ -415,9 +411,16 @@
                 <span id="rnrMobileSavedCount" class="bg-cyan-500 text-rnr-navy font-bold text-xs px-2 py-0.5 rounded-full">0</span>
             </button>
             <a href="{{ route('contact') }}" class="block py-2.5 px-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-center text-sm">Contact Us</a>
-            <div class="grid grid-cols-2 gap-2">
-                <a href="{{ route('admin.login', ['type' => 'admin']) }}" class="py-2 px-3 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-bold text-center">Admin Login</a>
-                <a href="{{ route('admin.login', ['type' => 'staff']) }}" class="py-2 px-3 rounded-lg bg-white/10 hover:bg-white/20 text-cyan-300 text-xs font-bold text-center">Staff Login</a>
+            <div class="space-y-2">
+                <button type="button" id="mobileLoginBtn" aria-expanded="false" aria-controls="mobileLoginOptions"
+                        onclick="toggleMobileLoginOptions()" style="touch-action: manipulation;"
+                        class="w-full py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-bold text-center border border-white/10">
+                    Login
+                </button>
+                <div id="mobileLoginOptions" class="hidden grid grid-cols-2 gap-2">
+                    <a href="{{ route('admin.login', ['type' => 'admin']) }}" class="py-2.5 px-3 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-bold text-center border border-white/10">Admin Login</a>
+                    <a href="{{ route('admin.login', ['type' => 'staff']) }}" class="py-2.5 px-3 rounded-lg bg-white/10 hover:bg-white/20 text-cyan-300 text-xs font-bold text-center border border-white/10">Staff Login</a>
+                </div>
             </div>
         </div>
     </div>
@@ -524,11 +527,26 @@ window.closeMobileMenu = function() {
     const btn = document.getElementById('mobileMenuBtn');
     const iconOpen = document.getElementById('mobileMenuIconOpen');
     const iconClose = document.getElementById('mobileMenuIconClose');
+    const loginOpts = document.getElementById('mobileLoginOptions');
+    const loginBtn = document.getElementById('mobileLoginBtn');
     if (menu) menu.classList.add('hidden');
     if (btn) btn.setAttribute('aria-expanded', 'false');
     if (iconOpen) iconOpen.classList.remove('hidden');
     if (iconClose) iconClose.classList.add('hidden');
+    if (loginOpts) loginOpts.classList.add('hidden');
+    if (loginBtn) loginBtn.setAttribute('aria-expanded', 'false');
     document.body.style.overflow = '';
+};
+
+window.toggleMobileLoginOptions = function() {
+    const loginOpts = document.getElementById('mobileLoginOptions');
+    const loginBtn = document.getElementById('mobileLoginBtn');
+    const menu = document.getElementById('mobileMenu');
+    if (!loginOpts) return;
+    const willOpen = loginOpts.classList.contains('hidden');
+    loginOpts.classList.toggle('hidden', !willOpen);
+    if (loginBtn) loginBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    if (willOpen && menu) menu.scrollTop = menu.scrollHeight;
 };
 
 window.toggleMobileMenu = function() {
@@ -565,23 +583,19 @@ window.toggleTopLoginMenu = function(e) {
     if (e) e.stopPropagation();
     const menu = document.getElementById('topLoginMenu');
     const btn = document.getElementById('topLoginBtn');
-    const chev = document.getElementById('topLoginChevron');
     if (!menu || !btn) return;
     const willOpen = menu.classList.contains('hidden');
     menu.classList.toggle('hidden', !willOpen);
     btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-    if (chev) chev.classList.toggle('rotate-180', willOpen);
 };
 
 document.addEventListener('click', function(e) {
     const wrap = document.getElementById('topLoginWrap');
     const menu = document.getElementById('topLoginMenu');
     const btn = document.getElementById('topLoginBtn');
-    const chev = document.getElementById('topLoginChevron');
     if (menu && !menu.classList.contains('hidden') && wrap && !wrap.contains(e.target)) {
         menu.classList.add('hidden');
         if (btn) btn.setAttribute('aria-expanded', 'false');
-        if (chev) chev.classList.remove('rotate-180');
     }
 });
 
@@ -589,11 +603,9 @@ document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
         const menu = document.getElementById('topLoginMenu');
         const btn = document.getElementById('topLoginBtn');
-        const chev = document.getElementById('topLoginChevron');
         if (menu && !menu.classList.contains('hidden')) {
             menu.classList.add('hidden');
             if (btn) btn.setAttribute('aria-expanded', 'false');
-            if (chev) chev.classList.remove('rotate-180');
         }
     }
 });
