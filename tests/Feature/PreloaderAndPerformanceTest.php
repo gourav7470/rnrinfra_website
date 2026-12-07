@@ -280,13 +280,17 @@ class PreloaderAndPerformanceTest extends TestCase
 
     public function test_hero_autocomplete_no_city_popup_empty_filter_and_admin_mobile_featured_toggle_and_select_all_amenities(): void
     {
-        // 1. Homepage hero defaults to z-10 (so collection strip overlaps cleanly), elevates to z-30 only when open, restricts text cursor to search input, and has no View Alternatives
+        // 1. Homepage hero defaults to z-10 (so collection strip overlaps cleanly), elevates to z-30 only when open, restricts text cursor to search input, has no View Alternatives, and renders scrollable mobile menu + mobile-safe shortlist toggle
         $this->get(route('home'))
             ->assertStatus(200)
             ->assertSee('id="heroSection" class="relative z-10 bg-rnr-navy', false)
             ->assertSee('setDropdownOpen(open)', false)
             ->assertSee('cursor: text !important;', false)
             ->assertSee('return p.q.length >= 2;', false)
+            ->assertSee('max-height: calc(100dvh - 68px);', false)
+            ->assertSee('toggleMobileMenu()', false)
+            ->assertSee('rnrMobileSavedCount', false)
+            ->assertSee("btn.style.color = exists ? '#f43f5e' : '#94a3b8';", false)
             ->assertDontSee('View Alternatives');
 
         // 2. Empty filter state on /properties shows friendly message without Recommended Alternative Projects

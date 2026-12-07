@@ -53,6 +53,10 @@ window.rnrBindAutoFilter = function(config) {
                 if (cur && fresh) cur.innerHTML = fresh.innerHTML;
             });
 
+            if (typeof window.updateSavedUI === 'function') {
+                window.updateSavedUI();
+            }
+
             if (pushHistory) {
                 window.history.replaceState({}, '', url);
             }

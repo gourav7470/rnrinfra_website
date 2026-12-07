@@ -177,6 +177,25 @@
         .rnr-prose h2 { font-size: 1.5rem; font-weight: 700; color: #0d1b2a; margin-bottom: 0.75rem; }
         .rnr-prose h3 { font-size: 1.2rem; font-weight: 700; color: #0d1b2a; margin-bottom: 0.5rem; }
         .rnr-prose p { color: #475569; line-height: 1.8; font-size: 1.05rem; }
+
+        /* Mobile menu scroll containment & touch shortlist button */
+        #mobileMenu {
+            max-height: calc(100dvh - 68px);
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: thin;
+        }
+        [data-save-slug] {
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        @media (hover: hover) and (pointer: fine) {
+            [data-save-slug]:hover {
+                transform: scale(1.1);
+                color: #f43f5e !important;
+            }
+        }
     </style>
     @stack('styles')
 </head>
@@ -348,37 +367,58 @@
             </a>
 
             <!-- Mobile Hamburger -->
-            <button type="button" onclick="document.getElementById('mobileMenu').classList.toggle('hidden')" class="lg:hidden p-2 rounded-lg text-white hover:bg-white/10">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            <button type="button" id="mobileMenuBtn" aria-expanded="false" aria-controls="mobileMenu" aria-label="Toggle Menu"
+                    onclick="toggleMobileMenu()" style="touch-action: manipulation;"
+                    class="lg:hidden p-2 rounded-lg text-white hover:bg-white/10">
+                <svg id="mobileMenuIconOpen" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                <svg id="mobileMenuIconClose" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             </button>
         </div>
     </div>
 
     <!-- Mobile Menu -->
-    <div id="mobileMenu" class="hidden lg:hidden bg-rnr-navy border-t border-white/10 px-4 py-4 space-y-2 text-base text-slate-200">
-        <a href="{{ route('home') }}" class="block py-2 px-3 rounded-lg hover:bg-white/5">Home</a>
-        <a href="{{ route('properties.index') }}" class="block py-2 px-3 rounded-lg hover:bg-white/5 font-semibold text-cyan-400">All Properties</a>
-        <div class="grid grid-cols-2 gap-2 pl-2">
-            <a href="{{ route('properties.commercial') }}" class="py-2 px-3 rounded-lg bg-white/5 text-sm">Commercial</a>
-            <a href="{{ route('properties.residential') }}" class="py-2 px-3 rounded-lg bg-white/5 text-sm">Residential</a>
-            <a href="{{ route('properties.studio') }}" class="py-2 px-3 rounded-lg bg-white/5 text-sm">Studio Suites</a>
-            <a href="{{ route('properties.city', 'noida') }}" class="py-2 px-3 rounded-lg bg-white/5 text-sm">Noida</a>
-            <a href="{{ route('properties.city', 'gurugram') }}" class="py-2 px-3 rounded-lg bg-white/5 text-sm">Gurugram</a>
-            <a href="{{ route('properties.city', 'goa') }}" class="py-2 px-3 rounded-lg bg-white/5 text-sm">Goa</a>
+    <div id="mobileMenu" class="hidden lg:hidden bg-rnr-navy border-t border-white/10 px-4 py-4 space-y-3 text-sm text-slate-200 shadow-2xl">
+        <div class="grid grid-cols-2 gap-2">
+            <a href="{{ route('home') }}" class="py-2.5 px-3 rounded-xl font-semibold text-center border border-white/10 {{ request()->routeIs('home') ? 'bg-cyan-500/20 text-cyan-400 border-cyan-400/30' : 'bg-white/5 hover:bg-white/10 text-white' }}">Home</a>
+            <a href="{{ route('properties.index') }}" class="py-2.5 px-3 rounded-xl font-semibold text-center border border-white/10 {{ request()->routeIs('properties.*') ? 'bg-cyan-500/20 text-cyan-400 border-cyan-400/30' : 'bg-white/5 hover:bg-white/10 text-cyan-400' }}">All Properties</a>
         </div>
-        <a href="{{ route('page.story') }}" class="block py-2 px-3 rounded-lg hover:bg-white/5">Our Story</a>
-        <a href="{{ route('page.diligence') }}" class="block py-2 px-3 rounded-lg hover:bg-white/5">Due Diligence Process</a>
-        <a href="{{ route('page.knowledge') }}" class="block py-2 px-3 rounded-lg hover:bg-white/5">Knowledge Centre</a>
-        <a href="{{ route('page.why-cre') }}" class="block py-2 px-3 rounded-lg hover:bg-white/5">Why Commercial Real Estate</a>
-        <a href="{{ route('blog.index') }}" class="block py-2 px-3 rounded-lg hover:bg-white/5">Blog</a>
-        <a href="{{ route('page.careers') }}" class="block py-2 px-3 rounded-lg hover:bg-white/5">Careers</a>
-        <a href="{{ route('contact') }}" class="block py-2 px-3 rounded-lg bg-cyan-600 text-white font-bold text-center">Contact Us</a>
-        <button type="button" onclick="document.getElementById('mobileMenu').classList.add('hidden');toggleSavedDrawer()" class="w-full py-2 px-3 rounded-lg bg-white/5 hover:bg-white/10 text-slate-200 text-sm font-semibold text-center border border-white/10">
-            View Saved Properties
-        </button>
-        <div class="grid grid-cols-2 gap-2 pt-1">
-            <a href="{{ route('admin.login', ['type' => 'admin']) }}" class="py-2 px-3 rounded-lg bg-white/10 hover:bg-white/20 text-white text-sm font-bold text-center">Admin Login</a>
-            <a href="{{ route('admin.login', ['type' => 'staff']) }}" class="py-2 px-3 rounded-lg bg-white/10 hover:bg-white/20 text-cyan-300 text-sm font-bold text-center">Staff Login</a>
+
+        <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5 px-1">Projects &amp; Cities</div>
+            <div class="grid grid-cols-2 gap-2">
+                <a href="{{ route('properties.commercial') }}" class="py-2 px-3 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-medium">Commercial</a>
+                <a href="{{ route('properties.residential') }}" class="py-2 px-3 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-medium">Residential</a>
+                <a href="{{ route('properties.studio') }}" class="py-2 px-3 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-medium">Studio Suites</a>
+                <a href="{{ route('properties.city', 'noida') }}" class="py-2 px-3 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-medium">Noida</a>
+                <a href="{{ route('properties.city', 'gurugram') }}" class="py-2 px-3 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-medium">Gurugram</a>
+                <a href="{{ route('properties.city', 'goa') }}" class="py-2 px-3 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-medium">Goa</a>
+            </div>
+        </div>
+
+        <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5 px-1">Company &amp; Insights</div>
+            <div class="grid grid-cols-2 gap-2">
+                <a href="{{ route('page.story') }}" class="py-2 px-3 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-medium">Our Story</a>
+                <a href="{{ route('blog.index') }}" class="py-2 px-3 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-medium">Blog</a>
+                <a href="{{ route('page.diligence') }}" class="py-2 px-3 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-medium">Due Diligence</a>
+                <a href="{{ route('page.knowledge') }}" class="py-2 px-3 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-medium">Knowledge Centre</a>
+                <a href="{{ route('page.why-cre') }}" class="py-2 px-3 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-medium">Why Commercial</a>
+                <a href="{{ route('page.careers') }}" class="py-2 px-3 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-medium">Careers</a>
+            </div>
+        </div>
+
+        <div class="space-y-2 pt-2 border-t border-white/10">
+            <button type="button" onclick="closeMobileMenu();toggleSavedDrawer()" style="touch-action: manipulation;"
+                    class="w-full py-2.5 px-3 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 text-sm font-semibold inline-flex items-center justify-center gap-2 border border-white/10">
+                <svg class="w-4 h-4 text-rose-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                <span>View Saved Properties</span>
+                <span id="rnrMobileSavedCount" class="bg-cyan-500 text-rnr-navy font-bold text-xs px-2 py-0.5 rounded-full">0</span>
+            </button>
+            <a href="{{ route('contact') }}" class="block py-2.5 px-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-center text-sm">Contact Us</a>
+            <div class="grid grid-cols-2 gap-2">
+                <a href="{{ route('admin.login', ['type' => 'admin']) }}" class="py-2 px-3 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-bold text-center">Admin Login</a>
+                <a href="{{ route('admin.login', ['type' => 'staff']) }}" class="py-2 px-3 rounded-lg bg-white/10 hover:bg-white/20 text-cyan-300 text-xs font-bold text-center">Staff Login</a>
+            </div>
         </div>
     </div>
 </header>
@@ -414,16 +454,47 @@
     window.updateSavedUI = function() {
         const list = window.getSavedProps();
         const badge = document.getElementById('rnrSavedCount');
+        const mobileBadge = document.getElementById('rnrMobileSavedCount');
         if (badge) badge.textContent = list.length;
+        if (mobileBadge) mobileBadge.textContent = list.length;
         document.querySelectorAll('[data-save-slug]').forEach(btn => {
             const slug = btn.getAttribute('data-save-slug');
             const exists = list.some(i => i.slug === slug);
             btn.classList.toggle('text-rose-500', exists);
             btn.classList.toggle('bg-rose-50', exists);
             btn.classList.toggle('text-slate-400', !exists);
+            btn.classList.toggle('bg-white/95', !exists);
+            btn.style.color = exists ? '#f43f5e' : '#94a3b8';
+            btn.style.backgroundColor = exists ? '#fff1f2' : 'rgba(255, 255, 255, 0.95)';
+            btn.setAttribute('aria-pressed', exists ? 'true' : 'false');
         });
     };
-    window.toggleSaveProperty = function(slug, title, price, url, img) {
+    window.renderSavedDrawerList = function() {
+        const box = document.getElementById('rnrSavedList');
+        if (!box) return;
+        const list = window.getSavedProps();
+        if (list.length === 0) {
+            box.innerHTML = '<div class="text-center py-12 text-slate-400 text-sm">No saved properties yet.<br>Click the heart icon on any card to shortlist!</div>';
+            return;
+        }
+        const escHtml = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+        box.innerHTML = list.map(p => `
+            <div class="flex gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50 items-center">
+                <img src="${escHtml(p.img)}" class="w-16 h-14 object-cover rounded-lg shrink-0" alt="">
+                <div class="flex-1 min-w-0">
+                    <a href="${escHtml(p.url)}" class="font-bold text-slate-900 text-xs block truncate hover:text-cyan-700">${escHtml(p.title)}</a>
+                    <div class="text-xs font-semibold text-teal-700 mt-0.5">${escHtml(p.price)}</div>
+                </div>
+                <button type="button" data-remove-saved="${escHtml(p.slug)}" style="touch-action: manipulation;" class="text-slate-400 hover:text-rose-600 text-sm font-bold px-2 py-1">&times;</button>
+            </div>
+        `).join('');
+        box.querySelectorAll('[data-remove-saved]').forEach(rmBtn => {
+            rmBtn.addEventListener('click', function() {
+                window.toggleSaveProperty(this.getAttribute('data-remove-saved'), '', '', '', '');
+            });
+        });
+    };
+    window.toggleSaveProperty = function(slug, title, price, url, img, btnEl) {
         let list = window.getSavedProps();
         const idx = list.findIndex(i => i.slug === slug);
         if (idx >= 0) {
@@ -433,29 +504,62 @@
         }
         localStorage.setItem(KEY, JSON.stringify(list.slice(0, 20)));
         window.updateSavedUI();
+        if (btnEl && typeof btnEl.blur === 'function') btnEl.blur();
+        const drawer = document.getElementById('rnrSavedDrawer');
+        if (drawer && !drawer.classList.contains('hidden')) {
+            window.renderSavedDrawerList();
+        }
     };
     window.toggleSavedDrawer = function() {
         const drawer = document.getElementById('rnrSavedDrawer');
-        const box = document.getElementById('rnrSavedList');
-        const list = window.getSavedProps();
-        if (list.length === 0) {
-            box.innerHTML = '<div class="text-center py-12 text-slate-400 text-sm">No saved properties yet.<br>Click the heart icon on any card to shortlist!</div>';
-        } else {
-            box.innerHTML = list.map(p => `
-                <div class="flex gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50 items-center">
-                    <img src="${p.img}" class="w-16 h-14 object-cover rounded-lg shrink-0" alt="">
-                    <div class="flex-1 min-w-0">
-                        <a href="${p.url}" class="font-bold text-slate-900 text-xs block truncate hover:text-cyan-700">${p.title}</a>
-                        <div class="text-xs font-semibold text-teal-700 mt-0.5">${p.price}</div>
-                    </div>
-                    <button onclick="toggleSaveProperty('${p.slug}','','','','');toggleSavedDrawer();toggleSavedDrawer();" class="text-slate-400 hover:text-rose-600 text-xs font-bold px-2">&times;</button>
-                </div>
-            `).join('');
-        }
+        if (!drawer) return;
+        window.renderSavedDrawerList();
         drawer.classList.toggle('hidden');
     };
     document.addEventListener('DOMContentLoaded', window.updateSavedUI);
 })();
+
+window.closeMobileMenu = function() {
+    const menu = document.getElementById('mobileMenu');
+    const btn = document.getElementById('mobileMenuBtn');
+    const iconOpen = document.getElementById('mobileMenuIconOpen');
+    const iconClose = document.getElementById('mobileMenuIconClose');
+    if (menu) menu.classList.add('hidden');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    if (iconOpen) iconOpen.classList.remove('hidden');
+    if (iconClose) iconClose.classList.add('hidden');
+    document.body.style.overflow = '';
+};
+
+window.toggleMobileMenu = function() {
+    const menu = document.getElementById('mobileMenu');
+    const btn = document.getElementById('mobileMenuBtn');
+    const iconOpen = document.getElementById('mobileMenuIconOpen');
+    const iconClose = document.getElementById('mobileMenuIconClose');
+    if (!menu) return;
+    const willOpen = menu.classList.contains('hidden');
+    menu.classList.toggle('hidden', !willOpen);
+    if (btn) btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    if (iconOpen) iconOpen.classList.toggle('hidden', willOpen);
+    if (iconClose) iconClose.classList.toggle('hidden', !willOpen);
+    document.body.style.overflow = willOpen ? 'hidden' : '';
+};
+
+window.addEventListener('resize', function() {
+    if (window.innerWidth >= 1024) window.closeMobileMenu();
+});
+
+document.addEventListener('click', function(e) {
+    const menu = document.getElementById('mobileMenu');
+    const header = document.querySelector('header');
+    if (menu && !menu.classList.contains('hidden') && header && !header.contains(e.target)) {
+        window.closeMobileMenu();
+    }
+});
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') window.closeMobileMenu();
+});
 
 window.toggleTopLoginMenu = function(e) {
     if (e) e.stopPropagation();
