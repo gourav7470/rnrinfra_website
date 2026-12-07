@@ -280,10 +280,12 @@ class PreloaderAndPerformanceTest extends TestCase
 
     public function test_hero_autocomplete_no_city_popup_empty_filter_and_admin_mobile_featured_toggle_and_select_all_amenities(): void
     {
-        // 1. Homepage hero keeps dropdown above collection strip, only triggers on typed keyword, and has no View Alternatives
+        // 1. Homepage hero defaults to z-10 (so collection strip overlaps cleanly), elevates to z-30 only when open, restricts text cursor to search input, and has no View Alternatives
         $this->get(route('home'))
             ->assertStatus(200)
-            ->assertSee('relative z-30 bg-rnr-navy', false)
+            ->assertSee('id="heroSection" class="relative z-10 bg-rnr-navy', false)
+            ->assertSee('setDropdownOpen(open)', false)
+            ->assertSee('cursor: text !important;', false)
             ->assertSee('return p.q.length >= 2;', false)
             ->assertDontSee('View Alternatives');
 

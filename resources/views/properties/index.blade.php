@@ -3,6 +3,27 @@
 @section('title', ($activeCity ? $activeCity->name . ' Properties' : 'Verified Properties') . ' — RNR Infra')
 
 @section('content')
+<style>
+#propertiesBannerSection *:not(input):not(textarea),
+#propertiesFilterForm *:not(input):not(textarea) {
+    cursor: default;
+    -webkit-user-select: none;
+    user-select: none;
+    caret-color: transparent;
+}
+#propertiesBannerSection a,
+#propertiesFilterForm select,
+#propertiesFilterForm button,
+#propertiesFilterForm a {
+    cursor: pointer !important;
+}
+#propertiesFilterForm input[type="text"] {
+    cursor: text !important;
+    -webkit-user-select: text;
+    user-select: text;
+    caret-color: #0d1b2a;
+}
+</style>
 <!-- COMPACT HEADER BANNER -->
 <section id="propertiesBannerSection" class="bg-gradient-to-r from-rnr-navy via-rnr-dark to-rnr-slate text-white py-7 sm:py-10 border-b border-white/10">
     <div class="max-w-7xl mx-auto px-3.5 sm:px-4 flex flex-col md:flex-row md:items-center justify-between gap-4">

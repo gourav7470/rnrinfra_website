@@ -8,7 +8,31 @@
 @endphp
 
 <!-- 1. CRISP ARCHITECTURAL HERO & SMART KEYWORD + TYPE SEARCH -->
-<section class="relative z-30 bg-rnr-navy overflow-x-clip min-h-[410px] md:min-h-[540px] flex items-center">
+<style>
+#heroSection,
+#heroSection *:not(input):not(textarea) {
+    cursor: default;
+    -webkit-user-select: none;
+    user-select: none;
+    caret-color: transparent;
+}
+#heroSection [data-select-wrap],
+#heroSection [data-select-wrap] *,
+#heroSection select,
+#heroSection button,
+#heroSection a,
+#heroSection #heroAutocompleteBox a,
+#heroSection #heroAutocompleteBox a * {
+    cursor: pointer !important;
+}
+#heroSection input#heroKeywordInput {
+    cursor: text !important;
+    -webkit-user-select: text;
+    user-select: text;
+    caret-color: #0d1b2a;
+}
+</style>
+<section id="heroSection" class="relative z-10 bg-rnr-navy overflow-x-clip min-h-[410px] md:min-h-[540px] flex items-center">
     <div class="absolute inset-0 overflow-hidden">
         <img src="{{ $heroImg }}" alt="RNR Infra Luxury Real Estate" class="rnr-hero-kenburns w-full h-full object-cover object-center opacity-100" decoding="async" fetchpriority="high">
         <div class="absolute inset-0 bg-gradient-to-b from-black/50 via-black/25 to-rnr-navy/85"></div>
@@ -16,7 +40,7 @@
         <div class="pointer-events-none absolute -bottom-24 right-6 w-80 h-80 rounded-full bg-amber-400/15 blur-3xl rnr-orb-float" style="animation-delay: -3s;"></div>
     </div>
 
-    <div class="relative z-30 w-full max-w-6xl mx-auto px-3.5 sm:px-4 pt-12 pb-16 md:pt-20 md:pb-24 text-center">
+    <div class="relative z-10 w-full max-w-6xl mx-auto px-3.5 sm:px-4 pt-12 pb-16 md:pt-20 md:pb-24 text-center">
         <p class="inline-block px-4 sm:px-5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/25 text-[11px] sm:text-sm md:text-[15px] font-semibold uppercase tracking-[0.16em] sm:tracking-[0.22em] text-cyan-200 mb-3.5 sm:mb-4 shadow-lg rnr-animate-in">
             {{ ($siteSettings['hero_subtitle'] ?? null) ?: 'FIND THE BEST PROPERTIES HERE!' }}
         </p>
@@ -33,7 +57,7 @@
                 <input type="hidden" name="max_price" id="heroMaxPrice" value="">
 
                 <!-- City Select -->
-                <div class="md:w-44 px-3 py-2.5 md:border-r border-slate-200 flex items-center gap-2 shrink-0">
+                <div data-select-wrap class="md:w-44 px-3 py-2.5 md:border-r border-slate-200 flex items-center gap-2 shrink-0">
                     <svg class="w-4 h-4 text-rnr-teal shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                     <select name="city" id="heroCitySelect" class="w-full text-sm sm:text-[15px] font-semibold text-slate-800 bg-transparent outline-none cursor-pointer">
                         <option value="">All Cities</option>
@@ -44,7 +68,7 @@
                 </div>
 
                 <!-- Property Type Select (Keyword + Type Filter) -->
-                <div class="md:w-44 px-3 py-2.5 md:border-r border-slate-200 flex items-center gap-2 shrink-0">
+                <div data-select-wrap class="md:w-44 px-3 py-2.5 md:border-r border-slate-200 flex items-center gap-2 shrink-0">
                     <svg class="w-4 h-4 text-rnr-teal shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
                     <select name="category" id="heroTypeSelect" class="w-full text-sm sm:text-[15px] font-semibold text-slate-800 bg-transparent outline-none cursor-pointer">
                         <option value="">All Types</option>
@@ -63,7 +87,7 @@
                 </div>
 
                 <!-- Budget Dropdown -->
-                <div class="md:w-44 px-3 py-2.5 flex items-center gap-2 shrink-0">
+                <div data-select-wrap class="md:w-44 px-3 py-2.5 flex items-center gap-2 shrink-0">
                     <span class="text-rnr-teal font-extrabold text-base">₹</span>
                     <select id="heroBudgetSelect" onchange="syncHeroBudget(this)" class="w-full text-sm sm:text-[15px] font-semibold text-slate-800 bg-transparent outline-none cursor-pointer">
                         <option value="">Budget</option>
@@ -323,9 +347,18 @@ document.getElementById('heroSearchForm')?.addEventListener('submit', function()
     const minEl = document.getElementById('heroMinPrice');
     const maxEl = document.getElementById('heroMaxPrice');
     const box = document.getElementById('heroAutocompleteBox');
+    const heroSection = document.getElementById('heroSection');
     let timer;
     let controller;
     if (!inp || !box) return;
+
+    function setDropdownOpen(open) {
+        box.classList.toggle('hidden', !open);
+        if (heroSection) {
+            heroSection.classList.toggle('z-30', open);
+            heroSection.classList.toggle('z-10', !open);
+        }
+    }
 
     function esc(str) {
         return String(str ?? '').replace(/[&<>"']/g, ch => ({
@@ -362,7 +395,7 @@ document.getElementById('heroSearchForm')?.addEventListener('submit', function()
         const p = activeFilterParams();
         if (!shouldSuggest(p)) {
             if (controller) controller.abort();
-            box.classList.add('hidden');
+            setDropdownOpen(false);
             return;
         }
 
@@ -388,7 +421,7 @@ document.getElementById('heroSearchForm')?.addEventListener('submit', function()
                             <div class="text-sm font-bold text-rnr-dark">No matching properties found</div>
                             <p class="text-xs text-slate-500 mt-1">Try searching a different project, locality, builder, or adjust your selected filters.</p>
                         </div>`;
-                    box.classList.remove('hidden');
+                    setDropdownOpen(true);
                     return;
                 }
                 box.innerHTML = items.map(it => `
@@ -403,9 +436,9 @@ document.getElementById('heroSearchForm')?.addEventListener('submit', function()
                     <a href="${esc(browseUrl)}" class="block px-4 py-2.5 bg-slate-50 hover:bg-cyan-50 text-xs font-bold text-rnr-teal text-center transition">
                         View All Matching Results &rarr;
                     </a>`;
-                box.classList.remove('hidden');
+                setDropdownOpen(true);
             } catch (err) {
-                if (err.name !== 'AbortError') box.classList.add('hidden');
+                if (err.name !== 'AbortError') setDropdownOpen(false);
             }
         };
 
@@ -423,10 +456,10 @@ document.getElementById('heroSearchForm')?.addEventListener('submit', function()
     });
 
     document.addEventListener('click', e => {
-        if (!e.target.closest('#heroSearchForm')) box.classList.add('hidden');
+        if (!e.target.closest('#heroSearchForm')) setDropdownOpen(false);
     });
     document.addEventListener('keydown', e => {
-        if (e.key === 'Escape') box.classList.add('hidden');
+        if (e.key === 'Escape') setDropdownOpen(false);
     });
 })();
 
