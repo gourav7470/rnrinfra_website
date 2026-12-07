@@ -55,22 +55,7 @@ class PropertyController extends Controller
         };
 
         $properties = $query->paginate(12)->withQueryString();
-
-        // Helpful fallback suggestions if zero items match strict filter
         $suggestions = collect();
-        if ($properties->total() === 0) {
-            $suggestions = Property::with('city')
-                ->withCount(['images', 'videos'])
-                ->where('is_active', true)
-                ->when($citySlug, fn ($q) => $q->whereHas('city', fn ($cq) => $cq->where('slug', $citySlug)))
-                ->orderByDesc('is_featured')
-                ->limit(6)
-                ->get();
-
-            if ($suggestions->isEmpty()) {
-                $suggestions = Property::with('city')->withCount(['images', 'videos'])->where('is_active', true)->orderByDesc('is_featured')->limit(6)->get();
-            }
-        }
 
         $cities = PortalCache::navCities();
         $builders = Property::where('is_active', true)

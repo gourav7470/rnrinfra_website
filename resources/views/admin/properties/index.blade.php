@@ -27,8 +27,63 @@
     </form>
 </div>
 
+<div id="adminToggleFlash" class="hidden mb-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-sm font-bold flex items-center justify-between gap-2 shadow-sm">
+    <span id="adminToggleFlashText"></span>
+    <button type="button" onclick="this.parentElement.classList.add('hidden')" class="text-emerald-700 hover:text-emerald-950 font-bold px-2">&times;</button>
+</div>
+
 <div id="adminPropertiesResults" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-    <div class="overflow-x-auto">
+    <!-- MOBILE CARD LIST (Easy tap targets without horizontal table scrolling) -->
+    <div class="md:hidden divide-y divide-slate-100">
+        @forelse($properties as $prop)
+        <div class="p-4 space-y-3">
+            <div class="flex items-start gap-3">
+                <img src="{{ asset($prop->featured_image ?: 'uploads/properties/luxury_highrise_towers.jpg') }}" class="w-16 h-14 object-cover rounded-xl border border-slate-200 shrink-0" alt="">
+                <div class="min-w-0 flex-1">
+                    <div class="font-bold text-[#0d1b2a] text-[15px] leading-snug">{{ $prop->title }}</div>
+                    <div class="text-slate-500 text-xs mt-0.5">{{ $prop->city?->name }} &bull; {{ ucfirst($prop->category) }}</div>
+                    <div class="font-extrabold text-[#0d1b2a] text-sm mt-1">{{ $prop->price_display }}</div>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <form action="{{ route('admin.properties.toggle-featured', $prop) }}" method="POST"
+                      class="inline" data-rnr-toggle="featured" data-prop-id="{{ $prop->id }}">
+                    @csrf
+                    <button type="submit" style="touch-action: manipulation;"
+                            class="px-3.5 py-2 rounded-lg font-bold text-xs transition {{ $prop->is_featured ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-slate-100 text-slate-600 border border-slate-200' }}">
+                        {{ $prop->is_featured ? '★ Featured' : 'Standard' }}
+                    </button>
+                </form>
+
+                <form action="{{ route('admin.properties.toggle-active', $prop) }}" method="POST"
+                      class="inline" data-rnr-toggle="active" data-prop-id="{{ $prop->id }}">
+                    @csrf
+                    <button type="submit" style="touch-action: manipulation;"
+                            class="px-3.5 py-2 rounded-lg font-bold text-xs transition {{ $prop->is_active ? 'bg-emerald-100 text-emerald-700 border border-emerald-200' : 'bg-rose-100 text-rose-700 border border-rose-200' }}">
+                        {{ $prop->is_active ? 'Live' : 'Draft' }}
+                    </button>
+                </form>
+
+                <div class="flex items-center gap-2 ml-auto">
+                    <a href="{{ route('properties.show', $prop->slug) }}" target="_blank" class="px-3 py-2 rounded-lg bg-slate-100 font-bold text-slate-700 text-xs">View</a>
+                    <a href="{{ route('admin.properties.edit', $prop) }}" class="px-3 py-2 rounded-lg bg-cyan-600 text-white font-bold text-xs">Edit</a>
+                    @if(auth()->user()?->hasPermission('can_delete'))
+                    <form action="{{ route('admin.properties.destroy', $prop) }}" method="POST" class="inline" onsubmit="return confirm('Delete this property permanently?')">
+                        @csrf @method('DELETE')
+                        <button type="submit" style="touch-action: manipulation;" class="px-3 py-2 rounded-lg bg-rose-50 text-rose-600 font-bold text-xs">Del</button>
+                    </form>
+                    @endif
+                </div>
+            </div>
+        </div>
+        @empty
+        <div class="px-4 py-10 text-center text-slate-500 text-base">No properties matched your search filter.</div>
+        @endforelse
+    </div>
+
+    <!-- DESKTOP TABLE VIEW -->
+    <div class="hidden md:block overflow-x-auto">
         <table class="w-full text-sm text-left">
             <thead class="bg-slate-50 text-slate-600 uppercase font-bold border-b border-slate-200 text-xs">
                 <tr>
@@ -58,15 +113,19 @@
                         <div class="text-slate-400 text-xs">Filter val: {{ $prop->price_numeric ? number_format($prop->price_numeric) : 'Not set' }}</div>
                     </td>
                     <td class="px-4 py-3.5 whitespace-nowrap">
-                        <form action="{{ route('admin.properties.toggle-featured', $prop) }}" method="POST" class="inline">
+                        <form action="{{ route('admin.properties.toggle-featured', $prop) }}" method="POST"
+                              class="inline" data-rnr-toggle="featured" data-prop-id="{{ $prop->id }}">
                             @csrf
-                            <button type="submit" class="px-3 py-1 rounded-lg font-bold text-xs {{ $prop->is_featured ? 'bg-amber-100 text-amber-800 hover:bg-amber-200' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}" title="Click to toggle Featured">
+                            <button type="submit" style="touch-action: manipulation;"
+                                    class="px-3 py-1 rounded-lg font-bold text-xs {{ $prop->is_featured ? 'bg-amber-100 text-amber-800 hover:bg-amber-200' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
                                 {{ $prop->is_featured ? '★ Featured' : 'Standard' }}
                             </button>
                         </form>
-                        <form action="{{ route('admin.properties.toggle-active', $prop) }}" method="POST" class="inline ml-1">
+                        <form action="{{ route('admin.properties.toggle-active', $prop) }}" method="POST"
+                              class="inline ml-1" data-rnr-toggle="active" data-prop-id="{{ $prop->id }}">
                             @csrf
-                            <button type="submit" class="px-3 py-1 rounded-lg text-xs font-bold {{ $prop->is_active ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200' : 'bg-rose-100 text-rose-700 hover:bg-rose-200' }}" title="Click to toggle Live / Draft">
+                            <button type="submit" style="touch-action: manipulation;"
+                                    class="px-3 py-1 rounded-lg text-xs font-bold {{ $prop->is_active ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200' : 'bg-rose-100 text-rose-700 hover:bg-rose-200' }}">
                                 {{ $prop->is_active ? 'Live' : 'Draft' }}
                             </button>
                         </form>
@@ -77,7 +136,7 @@
                         @if(auth()->user()?->hasPermission('can_delete'))
                         <form action="{{ route('admin.properties.destroy', $prop) }}" method="POST" class="inline" onsubmit="return confirm('Delete this property permanently?')">
                             @csrf @method('DELETE')
-                            <button type="submit" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white font-bold text-xs transition">Del</button>
+                            <button type="submit" style="touch-action: manipulation;" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white font-bold text-xs transition">Del</button>
                         </form>
                         @endif
                     </td>
@@ -97,4 +156,91 @@
     'loadingTarget' => 'adminPropertiesResults',
     'debounceMs' => 250,
 ])
+
+<script>
+window.addEventListener('pageshow', function (e) {
+    if (e.persisted) window.location.reload();
+});
+
+document.addEventListener('submit', async function (e) {
+    const form = e.target;
+    if (!form || !form.matches || !form.matches('form[data-rnr-toggle]')) return;
+    e.preventDefault();
+
+    const kind = form.getAttribute('data-rnr-toggle');
+    const propId = form.getAttribute('data-prop-id');
+    const btn = form.querySelector('button[type="submit"]');
+    const tokenInput = form.querySelector('input[name="_token"]');
+    if (!btn || btn.dataset.busy === '1') return;
+
+    const matchingButtons = document.querySelectorAll(
+        `form[data-rnr-toggle="${kind}"][data-prop-id="${propId}"] button[type="submit"]`
+    );
+    matchingButtons.forEach(b => {
+        b.dataset.busy = '1';
+        b.disabled = true;
+        b.style.opacity = '0.6';
+    });
+
+    try {
+        const res = await fetch(form.action, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-TOKEN': tokenInput ? tokenInput.value : '',
+            },
+        });
+        if (!res.ok) {
+            form.submit();
+            return;
+        }
+        const data = await res.json();
+        if (!data || data.ok !== true) {
+            form.submit();
+            return;
+        }
+
+        if (kind === 'featured') {
+            const featured = Boolean(data.is_featured);
+            matchingButtons.forEach(b => {
+                b.textContent = featured ? '★ Featured' : 'Standard';
+                b.classList.toggle('bg-amber-100', featured);
+                b.classList.toggle('text-amber-800', featured);
+                b.classList.toggle('border-amber-200', featured);
+                b.classList.toggle('bg-slate-100', !featured);
+                b.classList.toggle('text-slate-600', !featured);
+                b.classList.toggle('border-slate-200', !featured);
+            });
+        } else if (kind === 'active') {
+            const active = Boolean(data.is_active);
+            matchingButtons.forEach(b => {
+                b.textContent = active ? 'Live' : 'Draft';
+                b.classList.toggle('bg-emerald-100', active);
+                b.classList.toggle('text-emerald-700', active);
+                b.classList.toggle('border-emerald-200', active);
+                b.classList.toggle('bg-rose-100', !active);
+                b.classList.toggle('text-rose-700', !active);
+                b.classList.toggle('border-rose-200', !active);
+            });
+        }
+
+        const flash = document.getElementById('adminToggleFlash');
+        const flashText = document.getElementById('adminToggleFlashText');
+        if (flash && flashText && data.message) {
+            flashText.textContent = '✓ ' + data.message;
+            flash.classList.remove('hidden');
+        }
+    } catch (err) {
+        form.submit();
+    } finally {
+        matchingButtons.forEach(b => {
+            b.dataset.busy = '0';
+            b.disabled = false;
+            b.style.opacity = '1';
+        });
+    }
+});
+</script>
 @endsection

@@ -143,25 +143,24 @@
                     {{ $properties->links() }}
                 </div>
             @else
-                <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center mb-10 shadow-sm">
-                    <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-xl">!</div>
-                    <h2 class="text-xl font-extrabold text-rnr-dark mb-1">No exact match for that tight filter combination</h2>
-                    <p class="text-sm text-slate-500 max-w-lg mx-auto mb-5">
-                        Try relaxing the budget filter or explore our closest verified recommendations below:
-                    </p>
-                    <a href="{{ route('properties.index') }}" class="inline-block px-5 py-2.5 rounded-xl bg-rnr-dark text-white text-xs font-bold hover:bg-cyan-600 transition">
-                        Show All Verified Projects &rarr;
-                    </a>
-                </div>
-
-                @if($suggestions->count() > 0)
-                    <h3 class="text-lg font-extrabold text-rnr-dark mb-4">Recommended Alternative Projects</h3>
-                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-                        @foreach($suggestions as $property)
-                            @include('partials.property-card', ['property' => $property])
-                        @endforeach
+                <div class="bg-white rounded-2xl border border-slate-200 p-8 sm:p-12 text-center shadow-sm">
+                    <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-cyan-50 border border-cyan-200 text-rnr-teal flex items-center justify-center">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                     </div>
-                @endif
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-rnr-dark mb-2">No Properties Match Your Selected Filters</h2>
+                    <p class="text-sm sm:text-[15px] text-slate-500 max-w-lg mx-auto mb-6 leading-relaxed">
+                        We currently don't have an active listing matching this exact combination of city, property type, or budget. Try adjusting your filters, or request a callback for upcoming verified inventory.
+                    </p>
+                    <div class="flex flex-wrap items-center justify-center gap-3">
+                        <a href="{{ route('properties.index') }}" class="px-5 py-2.5 rounded-xl bg-rnr-dark hover:bg-cyan-600 text-white text-sm font-bold transition shadow">
+                            Reset All Filters
+                        </a>
+                        <button type="button" onclick="openCallbackModal(null, 'Custom Property Requirement', @js($activeCity?->name ?? ''))"
+                                class="px-5 py-2.5 rounded-xl bg-cyan-50 hover:bg-cyan-100 text-rnr-teal border border-cyan-200 text-sm font-bold transition">
+                            Request Expert Callback
+                        </button>
+                    </div>
+                </div>
             @endif
         </div>
     </div>

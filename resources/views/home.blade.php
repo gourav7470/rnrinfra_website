@@ -8,7 +8,7 @@
 @endphp
 
 <!-- 1. CRISP ARCHITECTURAL HERO & SMART KEYWORD + TYPE SEARCH -->
-<section class="relative bg-rnr-navy overflow-x-clip min-h-[410px] md:min-h-[540px] flex items-center">
+<section class="relative z-30 bg-rnr-navy overflow-x-clip min-h-[410px] md:min-h-[540px] flex items-center">
     <div class="absolute inset-0 overflow-hidden">
         <img src="{{ $heroImg }}" alt="RNR Infra Luxury Real Estate" class="rnr-hero-kenburns w-full h-full object-cover object-center opacity-100" decoding="async" fetchpriority="high">
         <div class="absolute inset-0 bg-gradient-to-b from-black/50 via-black/25 to-rnr-navy/85"></div>
@@ -16,7 +16,7 @@
         <div class="pointer-events-none absolute -bottom-24 right-6 w-80 h-80 rounded-full bg-amber-400/15 blur-3xl rnr-orb-float" style="animation-delay: -3s;"></div>
     </div>
 
-    <div class="relative z-10 w-full max-w-6xl mx-auto px-3.5 sm:px-4 pt-12 pb-16 md:pt-20 md:pb-24 text-center">
+    <div class="relative z-30 w-full max-w-6xl mx-auto px-3.5 sm:px-4 pt-12 pb-16 md:pt-20 md:pb-24 text-center">
         <p class="inline-block px-4 sm:px-5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/25 text-[11px] sm:text-sm md:text-[15px] font-semibold uppercase tracking-[0.16em] sm:tracking-[0.22em] text-cyan-200 mb-3.5 sm:mb-4 shadow-lg rnr-animate-in">
             {{ ($siteSettings['hero_subtitle'] ?? null) ?: 'FIND THE BEST PROPERTIES HERE!' }}
         </p>
@@ -55,13 +55,11 @@
                 </div>
 
                 <!-- Keyword + Autocomplete -->
-                <div class="flex-1 px-3 py-2.5 md:border-r border-slate-200 relative flex items-center gap-2">
+                <div class="flex-1 px-3 py-2.5 md:border-r border-slate-200 flex items-center gap-2">
                     <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                     <input type="text" name="keyword" id="heroKeywordInput" autocomplete="off"
                            placeholder="Search Project, Builder, Retail, Office or Sector..."
                            class="w-full text-sm sm:text-[15px] text-slate-800 placeholder:text-slate-400 bg-transparent outline-none">
-                    <!-- Instant Autocomplete Dropdown -->
-                    <div id="heroAutocompleteBox" class="hidden absolute left-0 right-0 top-full mt-3 bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden z-50 text-left"></div>
                 </div>
 
                 <!-- Budget Dropdown -->
@@ -82,6 +80,10 @@
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                     <span>Search</span>
                 </button>
+
+                <!-- Instant Autocomplete Dropdown (only opens when typing a keyword) -->
+                <div id="heroAutocompleteBox" style="max-height: 20rem; overflow-y: auto;"
+                     class="hidden absolute left-0 right-0 top-full mt-2 bg-white rounded-2xl shadow-2xl border border-slate-200 z-50 text-left"></div>
             </form>
         </div>
     </div>
@@ -340,8 +342,8 @@ document.getElementById('heroSearchForm')?.addEventListener('submit', function()
         return { q, city, category, minPrice, maxPrice };
     }
 
-    function hasAnyFilter(p) {
-        return p.q.length >= 1 || p.city !== '' || p.category !== '' || p.minPrice !== '' || p.maxPrice !== '';
+    function shouldSuggest(p) {
+        return p.q.length >= 2;
     }
 
     function buildBrowseUrl(p) {
@@ -358,7 +360,7 @@ document.getElementById('heroSearchForm')?.addEventListener('submit', function()
     function runSuggest(immediate = false) {
         clearTimeout(timer);
         const p = activeFilterParams();
-        if (!hasAnyFilter(p)) {
+        if (!shouldSuggest(p)) {
             if (controller) controller.abort();
             box.classList.add('hidden');
             return;
@@ -382,9 +384,9 @@ document.getElementById('heroSearchForm')?.addEventListener('submit', function()
                 const browseUrl = buildBrowseUrl(p);
                 if (!items.length) {
                     box.innerHTML = `
-                        <div class="px-4 py-3 text-sm text-slate-500 flex items-center justify-between gap-2">
-                            <span>No exact match found.</span>
-                            <a href="${esc(browseUrl)}" class="font-bold text-rnr-teal hover:underline shrink-0">View Alternatives &rarr;</a>
+                        <div class="px-5 py-5 text-center">
+                            <div class="text-sm font-bold text-rnr-dark">No matching properties found</div>
+                            <p class="text-xs text-slate-500 mt-1">Try searching a different project, locality, builder, or adjust your selected filters.</p>
                         </div>`;
                     box.classList.remove('hidden');
                     return;
@@ -399,7 +401,7 @@ document.getElementById('heroSearchForm')?.addEventListener('submit', function()
                     </a>
                 `).join('') + `
                     <a href="${esc(browseUrl)}" class="block px-4 py-2.5 bg-slate-50 hover:bg-cyan-50 text-xs font-bold text-rnr-teal text-center transition">
-                        Open Full Filtered Results &rarr;
+                        View All Matching Results &rarr;
                     </a>`;
                 box.classList.remove('hidden');
             } catch (err) {
@@ -408,17 +410,23 @@ document.getElementById('heroSearchForm')?.addEventListener('submit', function()
         };
 
         if (immediate) exec();
-        else timer = setTimeout(exec, 180);
+        else timer = setTimeout(exec, 200);
     }
 
     inp.addEventListener('input', () => runSuggest(false));
-    inp.addEventListener('focus', () => { if (hasAnyFilter(activeFilterParams())) runSuggest(true); });
-    typeSel?.addEventListener('change', () => runSuggest(true));
-    citySel?.addEventListener('change', () => runSuggest(true));
-    budgetSel?.addEventListener('change', () => { syncHeroBudget(budgetSel); runSuggest(true); });
+    inp.addEventListener('focus', () => { if (shouldSuggest(activeFilterParams())) runSuggest(true); });
+    typeSel?.addEventListener('change', () => { if (shouldSuggest(activeFilterParams()) && !box.classList.contains('hidden')) runSuggest(true); });
+    citySel?.addEventListener('change', () => { if (shouldSuggest(activeFilterParams()) && !box.classList.contains('hidden')) runSuggest(true); });
+    budgetSel?.addEventListener('change', () => {
+        syncHeroBudget(budgetSel);
+        if (shouldSuggest(activeFilterParams()) && !box.classList.contains('hidden')) runSuggest(true);
+    });
 
     document.addEventListener('click', e => {
         if (!e.target.closest('#heroSearchForm')) box.classList.add('hidden');
+    });
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') box.classList.add('hidden');
     });
 })();
 

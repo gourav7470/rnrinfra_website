@@ -167,12 +167,27 @@
             </div>
 
             <div>
-                <label class="block text-[15px] font-bold text-slate-700 mb-2">Tick Amenities</label>
-                @php $curAm = old('amenities', $property->amenities ?? []); @endphp
+                @php
+                    $curAm = old('amenities', $property->amenities ?? []);
+                    $curAm = is_array($curAm) ? $curAm : [];
+                    $allAmenities = array_values(array_unique(array_merge($amenitiesPreset, $curAm)));
+                @endphp
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                    <div class="flex items-center gap-2">
+                        <label class="text-[15px] font-bold text-slate-700">Tick Amenities</label>
+                        <span id="amenitiesSelectedCount" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-cyan-50 text-cyan-800 border border-cyan-200">
+                            0 / {{ count($allAmenities) }}
+                        </span>
+                    </div>
+                    <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-cyan-50 border border-slate-200 cursor-pointer text-xs font-bold text-slate-700" style="touch-action: manipulation;">
+                        <input type="checkbox" id="selectAllAmenities" class="w-4 h-4 accent-cyan-600">
+                        <span>Select All</span>
+                    </label>
+                </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 text-[15px]">
-                    @foreach($amenitiesPreset as $am)
+                    @foreach($allAmenities as $am)
                     <label class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:border-cyan-400">
-                        <input type="checkbox" name="amenities[]" value="{{ $am }}" {{ in_array($am, $curAm) ? 'checked' : '' }} class="w-4 h-4 accent-cyan-600">
+                        <input type="checkbox" name="amenities[]" value="{{ $am }}" {{ in_array($am, $curAm) ? 'checked' : '' }} class="rnr-amenity-checkbox w-4 h-4 accent-cyan-600">
                         <span class="font-medium text-slate-800">{{ $am }}</span>
                     </label>
                     @endforeach
@@ -464,5 +479,29 @@ function deleteSavedMedia(actionUrl, confirmMsg) {
     f.action = actionUrl;
     f.submit();
 }
+
+(function () {
+    const master = document.getElementById('selectAllAmenities');
+    const countBadge = document.getElementById('amenitiesSelectedCount');
+    const boxes = Array.from(document.querySelectorAll('.rnr-amenity-checkbox'));
+    if (!master || !boxes.length) return;
+
+    function syncAmenitiesState() {
+        const checkedCount = boxes.filter(b => b.checked).length;
+        master.checked = checkedCount === boxes.length;
+        master.indeterminate = checkedCount > 0 && checkedCount < boxes.length;
+        if (countBadge) {
+            countBadge.textContent = `${checkedCount} / ${boxes.length}`;
+        }
+    }
+
+    master.addEventListener('change', function () {
+        boxes.forEach(b => { b.checked = master.checked; });
+        syncAmenitiesState();
+    });
+
+    boxes.forEach(b => b.addEventListener('change', syncAmenitiesState));
+    syncAmenitiesState();
+})();
 </script>
 @endsection

@@ -277,4 +277,46 @@ class PreloaderAndPerformanceTest extends TestCase
 
         SiteSetting::flushCache();
     }
+
+    public function test_hero_autocomplete_no_city_popup_empty_filter_and_admin_mobile_featured_toggle_and_select_all_amenities(): void
+    {
+        // 1. Homepage hero keeps dropdown above collection strip, only triggers on typed keyword, and has no View Alternatives
+        $this->get(route('home'))
+            ->assertStatus(200)
+            ->assertSee('relative z-30 bg-rnr-navy', false)
+            ->assertSee('return p.q.length >= 2;', false)
+            ->assertDontSee('View Alternatives');
+
+        // 2. Empty filter state on /properties shows friendly message without Recommended Alternative Projects
+        $this->get('/properties?city=noida&category=commercial&min_price=90000000')
+            ->assertStatus(200)
+            ->assertSee('No Properties Match Your Selected Filters')
+            ->assertDontSee('Recommended Alternative Projects');
+
+        // 3. Admin mobile + desktop toggle-featured works repeatedly (Standard -> Featured -> Standard)
+        $admin = User::where('role', 'admin')->where('is_active', true)->firstOrFail();
+        $property = Property::firstOrFail();
+        $initialFeatured = (bool) $property->is_featured;
+
+        $this->actingAs($admin)->get(route('admin.properties.index'))
+            ->assertStatus(200)
+            ->assertSee('data-rnr-toggle="featured"', false)
+            ->assertSee('md:hidden divide-y divide-slate-100', false);
+
+        $this->actingAs($admin)->postJson(route('admin.properties.toggle-featured', $property))
+            ->assertStatus(200)
+            ->assertJson(['ok' => true, 'is_featured' => !$initialFeatured]);
+        $this->assertSame(!$initialFeatured, (bool) $property->fresh()->is_featured);
+
+        $this->actingAs($admin)->postJson(route('admin.properties.toggle-featured', $property))
+            ->assertStatus(200)
+            ->assertJson(['ok' => true, 'is_featured' => $initialFeatured]);
+        $this->assertSame($initialFeatured, (bool) $property->fresh()->is_featured);
+
+        // 4. Property Add form renders Select All checkbox for Tick Amenities
+        $this->actingAs($admin)->get(route('admin.properties.create'))
+            ->assertStatus(200)
+            ->assertSee('id="selectAllAmenities"', false)
+            ->assertSee('rnr-amenity-checkbox', false);
+    }
 }

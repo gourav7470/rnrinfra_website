@@ -72,10 +72,11 @@ class RnrPortalTest extends TestCase
             ->assertStatus(200)
             ->assertSee('Sikka Mall of Noida Sector 98');
 
-        // Tight filter returns suggestions without crashing
+        // Tight filter renders friendly empty-state message without unrelated alternative projects
         $this->get('/properties?city=noida&category=commercial&min_price=90000000')
             ->assertStatus(200)
-            ->assertSee('Recommended Alternative Projects');
+            ->assertSee('No Properties Match Your Selected Filters')
+            ->assertDontSee('Recommended Alternative Projects');
 
         $this->getJson('/api/search-suggestions?q=Elan&category=commercial')
             ->assertStatus(200)

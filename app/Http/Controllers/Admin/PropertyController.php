@@ -184,18 +184,46 @@ class PropertyController extends Controller
         return redirect()->route('admin.properties.index')->with('success', "Deleted property \"{$title}\".");
     }
 
-    public function toggleFeatured(Property $property)
+    public function toggleFeatured(Request $request, Property $property)
     {
         $property->update(['is_featured' => !$property->is_featured]);
         PortalCache::flushPublic();
-        return back()->with('success', $property->is_featured ? "\"{$property->title}\" marked as Featured." : "\"{$property->title}\" removed from Featured.");
+        $message = $property->is_featured
+            ? "\"{$property->title}\" marked as Featured."
+            : "\"{$property->title}\" removed from Featured.";
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'ok' => true,
+                'is_featured' => (bool) $property->is_featured,
+                'message' => $message,
+            ]);
+        }
+
+        return back()
+            ->with('success', $message)
+            ->withHeaders(['Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0']);
     }
 
-    public function toggleActive(Property $property)
+    public function toggleActive(Request $request, Property $property)
     {
         $property->update(['is_active' => !$property->is_active]);
         PortalCache::flushPublic();
-        return back()->with('success', $property->is_active ? "\"{$property->title}\" is now Live on website." : "\"{$property->title}\" moved to Draft.");
+        $message = $property->is_active
+            ? "\"{$property->title}\" is now Live on website."
+            : "\"{$property->title}\" moved to Draft.";
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'ok' => true,
+                'is_active' => (bool) $property->is_active,
+                'message' => $message,
+            ]);
+        }
+
+        return back()
+            ->with('success', $message)
+            ->withHeaders(['Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0']);
     }
 
     public function deleteImage(PropertyImage $image)
