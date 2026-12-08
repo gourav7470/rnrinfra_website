@@ -56,9 +56,9 @@
     </div>
 
     @if($jobs->count() > 0)
-    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-14">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-14">
         @foreach($jobs as $job)
-        <article class="rnr-card rnr-career-card bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col">
+        <article class="rnr-card rnr-career-card bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-sm flex flex-col">
             <div class="mb-3">
                 <span class="inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-cyan-50 text-cyan-700 border border-cyan-200 mb-3">
                     {{ strtoupper(str_replace('-', '_', $job->employment_type ?: 'Full-Time')) }}
@@ -81,13 +81,13 @@
                 {{ $job->summary ?: ($job->description ? \Illuminate\Support\Str::limit(strip_tags($job->description), 135) : 'Join our dynamic team and build an impactful career at RNR Infra.') }}
             </p>
 
-            <div class="grid grid-cols-2 gap-3 pt-4 border-t border-slate-100" style="margin-top: auto;">
+            <div class="grid grid-cols-2 gap-2.5 sm:gap-3 pt-4 border-t border-slate-100" style="margin-top: auto;">
                 <button type="button" onclick="openJobDetailModal({{ $job->id }})"
-                        class="w-full py-2.5 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-cyan-400 text-rnr-dark text-sm font-bold transition">
+                        class="w-full py-2.5 px-2.5 sm:px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-cyan-400 text-rnr-dark text-xs sm:text-sm font-bold whitespace-nowrap transition">
                     View Details
                 </button>
                 <button type="button" onclick="selectJobForApplication({{ $job->id }})"
-                        class="rnr-btn-shine w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-600 hover:from-cyan-400 hover:to-teal-500 text-white text-sm font-bold shadow transition">
+                        class="rnr-btn-shine w-full py-2.5 px-2.5 sm:px-3 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-600 hover:from-cyan-400 hover:to-teal-500 text-white text-xs sm:text-sm font-bold whitespace-nowrap shadow transition">
                     Apply Now
                 </button>
             </div>
@@ -216,9 +216,9 @@
      style="z-index: 90;"
      role="dialog" aria-modal="true" aria-labelledby="modalJobTitle"
      onclick="if (event.target === this) closeJobDetailModal()">
-    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden border border-slate-200 flex flex-col">
+    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden border border-slate-200 flex flex-col" style="max-height: 92dvh;">
         <!-- Dark Navy Modal Header -->
-        <div class="bg-gradient-to-r from-[#09121d] to-[#162a45] text-white p-5 sm:p-6 relative">
+        <div class="bg-gradient-to-r from-[#09121d] to-[#162a45] text-white p-5 sm:p-6 relative shrink-0">
             <button type="button" onclick="closeJobDetailModal()" aria-label="Close Job Details"
                     class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center transition">
                 &times;
@@ -240,7 +240,7 @@
         </div>
 
         <!-- Scrollable Modal Body -->
-        <div class="p-5 sm:p-6 space-y-5" style="max-height: 60vh; overflow-y: auto;">
+        <div class="p-5 sm:p-6 space-y-5 flex-1 overflow-y-auto">
             <div id="modalOverviewBlock">
                 <h4 class="text-lg font-extrabold text-rnr-dark mb-1.5">Role Overview</h4>
                 <p id="modalJobSummary" class="text-[15.5px] text-slate-600 leading-relaxed"></p>
@@ -256,17 +256,17 @@
         </div>
 
         <!-- Modal Footer -->
-        <div class="px-5 sm:px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div class="px-5 sm:px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
             <div class="text-sm text-slate-500 font-medium">
                 Posted: <span id="modalJobPosted" class="font-semibold text-slate-700"></span>
             </div>
-            <div class="flex items-center gap-2.5">
+            <div class="grid grid-cols-2 sm:flex sm:items-center gap-2.5">
                 <button type="button" onclick="closeJobDetailModal()"
-                        class="px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-sm font-bold transition">
+                        class="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-sm font-bold transition">
                     Close
                 </button>
                 <button type="button" id="modalApplyNowBtn"
-                        class="rnr-btn-shine px-6 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-600 hover:from-cyan-400 hover:to-teal-500 text-white text-sm font-bold shadow transition">
+                        class="rnr-btn-shine w-full sm:w-auto px-6 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-600 hover:from-cyan-400 hover:to-teal-500 text-white text-sm font-bold shadow transition">
                     Apply Now &rarr;
                 </button>
             </div>

@@ -31,6 +31,42 @@
     user-select: text;
     caret-color: #0d1b2a;
 }
+/* Clean multi-device Hero Search responsiveness (Mobile 1-col, Tablet 2-col grid, Laptop/PC pill row) */
+@media (min-width: 640px) and (max-width: 1023px) {
+    #heroSearchForm {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        border-radius: 1.25rem;
+        padding: 0.75rem;
+        gap: 0.5rem;
+    }
+    #heroSearchKeywordWrap {
+        grid-column: span 2 / span 2;
+        border-top: 1px solid #e2e8f0;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    #heroSearchSubmitBtn {
+        border-radius: 0.75rem;
+    }
+}
+@media (min-width: 1024px) {
+    #heroSearchForm {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        border-radius: 9999px;
+    }
+    .rnr-hero-select-field {
+        width: 11rem;
+        border-right: 1px solid #e2e8f0;
+    }
+    #heroSearchKeywordWrap {
+        border-right: 1px solid #e2e8f0;
+    }
+    #heroSearchSubmitBtn {
+        border-radius: 9999px;
+    }
+}
 </style>
 <section id="heroSection" class="relative z-10 bg-rnr-navy overflow-x-clip min-h-[410px] md:min-h-[540px] flex items-center">
     <div class="absolute inset-0 overflow-hidden">
@@ -52,12 +88,12 @@
         <div class="max-w-5xl mx-auto rnr-animate-in" style="animation-delay: 0.1s;">
             <!-- Main Floating Search Form -->
             <form action="{{ route('properties.index') }}" method="GET" id="heroSearchForm"
-                  class="bg-white/95 backdrop-blur-md rounded-2xl md:rounded-full p-2 sm:p-2.5 shadow-[0_25px_65px_-12px_rgba(0,188,212,0.38)] border border-white flex flex-col md:flex-row items-stretch md:items-center gap-1.5 sm:gap-2 text-left relative">
+                  class="bg-white/95 backdrop-blur-md rounded-2xl p-2 sm:p-2.5 shadow-[0_25px_65px_-12px_rgba(0,188,212,0.38)] border border-white flex flex-col items-stretch gap-1.5 sm:gap-2 text-left relative">
                 <input type="hidden" name="min_price" id="heroMinPrice" value="">
                 <input type="hidden" name="max_price" id="heroMaxPrice" value="">
 
                 <!-- City Select -->
-                <div data-select-wrap class="md:w-44 px-3 py-2.5 md:border-r border-slate-200 flex items-center gap-2 shrink-0">
+                <div data-select-wrap class="rnr-hero-select-field px-3 py-2.5 flex items-center gap-2 shrink-0">
                     <svg class="w-4 h-4 text-rnr-teal shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                     <select name="city" id="heroCitySelect" class="w-full text-sm sm:text-[15px] font-semibold text-slate-800 bg-transparent outline-none cursor-pointer">
                         <option value="">All Cities</option>
@@ -68,7 +104,7 @@
                 </div>
 
                 <!-- Property Type Select (Keyword + Type Filter) -->
-                <div data-select-wrap class="md:w-44 px-3 py-2.5 md:border-r border-slate-200 flex items-center gap-2 shrink-0">
+                <div data-select-wrap class="rnr-hero-select-field px-3 py-2.5 flex items-center gap-2 shrink-0">
                     <svg class="w-4 h-4 text-rnr-teal shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
                     <select name="category" id="heroTypeSelect" class="w-full text-sm sm:text-[15px] font-semibold text-slate-800 bg-transparent outline-none cursor-pointer">
                         <option value="">All Types</option>
@@ -79,7 +115,7 @@
                 </div>
 
                 <!-- Keyword + Autocomplete -->
-                <div class="flex-1 px-3 py-2.5 md:border-r border-slate-200 flex items-center gap-2">
+                <div id="heroSearchKeywordWrap" class="flex-1 px-3 py-2.5 flex items-center gap-2 min-w-0">
                     <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                     <input type="text" name="keyword" id="heroKeywordInput" autocomplete="off"
                            placeholder="Search Project, Builder, Retail, Office or Sector..."
@@ -87,7 +123,7 @@
                 </div>
 
                 <!-- Budget Dropdown -->
-                <div data-select-wrap class="md:w-44 px-3 py-2.5 flex items-center gap-2 shrink-0">
+                <div data-select-wrap class="px-3 py-2.5 flex items-center gap-2 shrink-0" style="min-width: 10.5rem;">
                     <span class="text-rnr-teal font-extrabold text-base">₹</span>
                     <select id="heroBudgetSelect" onchange="syncHeroBudget(this)" class="w-full text-sm sm:text-[15px] font-semibold text-slate-800 bg-transparent outline-none cursor-pointer">
                         <option value="">Budget</option>
@@ -100,7 +136,7 @@
                 </div>
 
                 <!-- Search CTA -->
-                <button type="submit" class="rnr-btn-shine px-7 py-3.5 rounded-xl md:rounded-full bg-gradient-to-r from-cyan-500 to-teal-600 hover:from-cyan-400 hover:to-teal-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-cyan-500/35 transition inline-flex items-center justify-center gap-2 shrink-0">
+                <button type="submit" id="heroSearchSubmitBtn" class="rnr-btn-shine px-7 py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-600 hover:from-cyan-400 hover:to-teal-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-cyan-500/35 transition inline-flex items-center justify-center gap-2 shrink-0">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                     <span>Search</span>
                 </button>
@@ -180,7 +216,7 @@
         </a>
     </div>
 
-    <div class="grid grid-cols-2 md:grid-cols-5 gap-3 sm:gap-4">
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
         @foreach($cities as $city)
         <a href="{{ route('properties.city', $city->slug) }}" class="rnr-city-card group relative h-44 sm:h-52 rounded-2xl overflow-hidden shadow-md border border-slate-200 block">
             <img src="{{ asset($city->image ?: 'uploads/properties/luxury_highrise_towers.jpg') }}" alt="{{ $city->name }}" class="w-full h-full object-cover group-hover:scale-110 transition duration-500" loading="lazy" decoding="async">
@@ -291,7 +327,7 @@
         <a href="{{ route('blog.index') }}" class="text-base font-bold text-rnr-teal hover:text-rnr-dark">Read All Articles &rarr;</a>
     </div>
 
-    <div class="grid md:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         @foreach($latestPosts as $post)
         <article class="rnr-card bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col shadow-sm">
             <a href="{{ route('blog.show', $post->slug) }}" class="relative h-48 overflow-hidden block bg-slate-100">

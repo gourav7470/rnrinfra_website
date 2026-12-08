@@ -296,7 +296,7 @@ class PreloaderAndPerformanceTest extends TestCase
             ->assertSee('setDropdownOpen(open)', false)
             ->assertSee('cursor: text !important;', false)
             ->assertSee('return p.q.length >= 2;', false)
-            ->assertSee('max-height: calc(100dvh - 68px);', false)
+            ->assertSee('max-height: calc(100dvh - 64px);', false)
             ->assertSee('toggleMobileMenu()', false)
             ->assertSee('rnrMobileSavedCount', false)
             ->assertSee("btn.style.color = exists ? '#f43f5e' : '#94a3b8';", false)
@@ -502,6 +502,12 @@ class PreloaderAndPerformanceTest extends TestCase
         $this->actingAs($admin)->get(route('admin.jobs.create'))
             ->assertStatus(200)
             ->assertSee('font-size: 17px;', false)
-            ->assertSee('rnr-admin-heading', false);
+            ->assertSee('rnr-admin-heading', false)
+            ->assertSee('id="adminDesktopSidebar"', false);
+
+        $this->get('/')
+            ->assertStatus(200)
+            ->assertSee('grid-cols-2 sm:grid-cols-3 lg:grid-cols-5', false)
+            ->assertSee('grid-cols-1 md:grid-cols-2 lg:grid-cols-3', false);
     }
 }

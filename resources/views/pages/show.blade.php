@@ -27,7 +27,7 @@
         <h2 class="text-2xl font-extrabold text-rnr-dark">Featured Projects</h2>
         <a href="{{ route('properties.index') }}" class="text-base font-bold text-rnr-teal hover:underline">Explore All &rarr;</a>
     </div>
-    <div class="grid md:grid-cols-3 gap-6">
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
         @foreach($featuredProperties as $property)
             @include('partials.property-card', ['property' => $property])
         @endforeach

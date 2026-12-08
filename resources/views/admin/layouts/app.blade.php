@@ -13,17 +13,21 @@
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
     <style>
-        html { font-size: 16.5px; overflow-x: clip; }
+        html { font-size: 16px; overflow-x: clip; }
         @media (min-width: 640px) { html { font-size: 17.5px; } }
         body { font-family: 'Poppins', system-ui, sans-serif; font-size: 1rem; overflow-x: clip; }
-        .rnr-admin-nav > a { font-size: 17px; }
-        .rnr-admin-heading { font-size: 22px; }
+        .rnr-admin-nav > a { font-size: 16px; }
+        @media (min-width: 1280px) { .rnr-admin-nav > a { font-size: 17px; } }
+        .rnr-admin-heading { font-size: 20px; }
+        @media (min-width: 640px) { .rnr-admin-heading { font-size: 22px; } }
+        #adminDesktopSidebar { width: 16rem; }
+        @media (min-width: 1280px) { #adminDesktopSidebar { width: 18rem; } }
     </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex">
 
-    <!-- DESKTOP SIDEBAR -->
-    <aside class="w-72 bg-[#09121d] text-slate-300 flex-col shrink-0 hidden md:flex min-h-screen sticky top-0 h-screen">
+    <!-- DESKTOP SIDEBAR (Laptop & PC >= 1024px) -->
+    <aside id="adminDesktopSidebar" class="bg-[#09121d] text-slate-300 flex-col shrink-0 hidden lg:flex min-h-screen sticky top-0 h-screen">
         <div class="p-5 border-b border-white/10 flex items-center justify-between">
             <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5">
                 <img src="{{ asset($siteSettings['logo_white'] ?? 'uploads/brand/newlogo_white.png') }}" alt="RNR" class="h-9 w-auto">
@@ -31,7 +35,7 @@
             </a>
         </div>
 
-        <nav class="rnr-admin-nav flex-1 p-3.5 space-y-1.5 overflow-y-auto" style="font-size: 17px;">
+        <nav class="rnr-admin-nav flex-1 p-3.5 space-y-1.5 overflow-y-auto">
             @include('admin.layouts.nav-items')
         </nav>
 
@@ -48,14 +52,14 @@
         </div>
     </aside>
 
-    <!-- MOBILE DRAWER SIDEBAR -->
-    <div id="adminMobileDrawer" class="hidden fixed inset-0 z-50 bg-slate-950/70 md:hidden flex">
+    <!-- MOBILE & TABLET DRAWER SIDEBAR (< 1024px) -->
+    <div id="adminMobileDrawer" class="hidden fixed inset-0 z-50 bg-slate-950/70 lg:hidden flex">
         <div class="w-72 bg-[#09121d] text-slate-300 h-full flex flex-col shadow-2xl">
             <div class="p-5 border-b border-white/10 flex items-center justify-between">
                 <span class="font-extrabold text-white text-base">RNR Admin Menu</span>
                 <button type="button" onclick="document.getElementById('adminMobileDrawer').classList.add('hidden')" class="w-8 h-8 rounded-lg bg-white/10 text-white font-bold">&times;</button>
             </div>
-            <nav class="rnr-admin-nav flex-1 p-3.5 space-y-1.5 overflow-y-auto" style="font-size: 17px;">
+            <nav class="rnr-admin-nav flex-1 p-3.5 space-y-1.5 overflow-y-auto">
                 @include('admin.layouts.nav-items')
             </nav>
             <div class="p-4 border-t border-white/10">
@@ -72,7 +76,7 @@
     <div class="flex-1 flex flex-col min-w-0">
         <header class="bg-white border-b border-slate-200 px-3.5 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4 sticky top-0 z-30">
             <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                <button type="button" onclick="document.getElementById('adminMobileDrawer').classList.remove('hidden')" class="md:hidden p-2 rounded-lg bg-slate-100 text-[#0d1b2a] shrink-0" title="Menu">
+                <button type="button" onclick="document.getElementById('adminMobileDrawer').classList.remove('hidden')" class="lg:hidden p-2 rounded-lg bg-slate-100 text-[#0d1b2a] shrink-0" title="Menu">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
                 </button>
                 <h1 id="adminHeaderPageTitle" class="text-lg sm:text-2xl font-extrabold text-[#0d1b2a] truncate">@yield('page_title', 'Dashboard')</h1>

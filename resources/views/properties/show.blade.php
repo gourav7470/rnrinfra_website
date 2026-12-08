@@ -258,7 +258,7 @@
     @if($relatedProperties->count() > 0)
     <div class="mt-14 pt-10 border-t border-slate-200">
         <h2 class="text-2xl font-extrabold text-rnr-dark mb-6">Similar Properties in {{ $property->city?->name }}</h2>
-        <div class="grid md:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             @foreach($relatedProperties as $rel)
                 @include('partials.property-card', ['property' => $rel])
             @endforeach

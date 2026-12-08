@@ -23,7 +23,7 @@
     </div>
     @endif
 
-    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-7">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
         @foreach($posts as $post)
         <article class="rnr-card bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col shadow-sm">
             <a href="{{ route('blog.show', $post->slug) }}" class="h-52 overflow-hidden block bg-slate-100">

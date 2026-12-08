@@ -16,7 +16,8 @@
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
     <style>
-        html { font-size: 16.5px; overflow-x: clip; }
+        html { font-size: 16px; overflow-x: clip; }
+        @media (min-width: 480px) { html { font-size: 16.5px; } }
         @media (min-width: 640px) { html { font-size: 17.5px; } }
         body { font-family: 'Poppins', system-ui, sans-serif; background: #f8fafc; color: #0f172a; font-size: 1rem; overflow-x: clip; }
         /* No scroll-reveal delay traps: keep images visible immediately */
@@ -166,14 +167,21 @@
         }
         .rnr-wa-pulse { animation: rnrPulseRing 2.6s infinite; }
 
-        /* Mega dropdown animations */
+        /* Responsive Header, Topbar & Mega dropdown animations */
         .rnr-nav-dropdown { opacity: 0; visibility: hidden; transform: translateY(10px); transition: all 0.22s ease; }
         .rnr-nav-group:hover .rnr-nav-dropdown { opacity: 1; visibility: visible; transform: translateY(0); }
         #desktopMainNav > a,
-        #desktopMainNav > .rnr-nav-group > a { font-size: 17.5px; }
+        #desktopMainNav > .rnr-nav-group > a { font-size: 15.5px; padding-left: 0.65rem; padding-right: 0.65rem; white-space: nowrap; }
+        @media (min-width: 1220px) {
+            #desktopMainNav > a,
+            #desktopMainNav > .rnr-nav-group > a { font-size: 17.5px; padding-left: 0.875rem; padding-right: 0.875rem; }
+        }
         .rnr-nav-dropdown a { font-size: 15.5px; }
-        #rnrHeaderInner { height: 70px; }
+        #rnrHeaderInner { height: 64px; }
         @media (min-width: 640px) { #rnrHeaderInner { height: 82px; } }
+        .rnr-top-office { max-width: 16.5rem; }
+        @media (min-width: 1024px) { .rnr-top-office { max-width: 28rem; } }
+        @media (max-width: 380px) { #rnrBrandLogo { max-width: 108px; } }
 
         /* CMS static page typography fallback (+2px readability) */
         .rnr-prose, .prose { overflow-wrap: anywhere; }
@@ -228,11 +236,14 @@
 
         /* Mobile menu scroll containment & touch shortlist button */
         #mobileMenu {
-            max-height: calc(100dvh - 68px);
+            max-height: calc(100dvh - 64px);
             overflow-y: auto;
             overscroll-behavior: contain;
             -webkit-overflow-scrolling: touch;
             scrollbar-width: thin;
+        }
+        @media (min-width: 640px) {
+            #mobileMenu { max-height: calc(100dvh - 82px); }
         }
         [data-save-slug] {
             -webkit-tap-highlight-color: transparent;
@@ -257,14 +268,14 @@
 @endphp
 
 <!-- TOP MICRO UTILITY BAR -->
-<div class="bg-rnr-navy text-slate-300 border-b border-white/10 hidden md:block relative z-[60]" style="font-size: 15.5px;">
-    <div class="max-w-7xl mx-auto px-4 py-2.5 flex items-center justify-between gap-4">
-        <div class="flex items-center gap-5">
-            <span class="text-slate-300 truncate max-w-md">
+<div class="bg-rnr-navy text-slate-300 border-b border-white/10 hidden md:block relative z-[60]" style="font-size: 14.5px;">
+    <div class="max-w-7xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-4 min-w-0">
+            <span class="rnr-top-office text-slate-300 truncate block">
                 <strong class="text-amber-400">Office:</strong> {{ $siteSettings['corporate_address'] ?? 'C-12/6, Cotton Jersey, Sector 85, NOIDA' }}
             </span>
         </div>
-        <div class="flex items-center gap-5">
+        <div class="flex items-center gap-3 shrink-0">
             <a href="{{ $telHref }}" class="hover:text-cyan-400 transition font-medium flex items-center gap-1.5">
                 <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
                 {{ $callPhone }}
@@ -316,7 +327,7 @@
     <div id="rnrHeaderInner" class="max-w-7xl mx-auto px-3 sm:px-4 flex items-center justify-between gap-2 sm:gap-4">
         <!-- Logo -->
         <a href="{{ route('home') }}" class="flex items-center gap-2 sm:gap-3 shrink-0 group">
-            <img src="{{ asset($siteSettings['logo_white'] ?? 'uploads/brand/newlogo_white.png') }}"
+            <img id="rnrBrandLogo" src="{{ asset($siteSettings['logo_white'] ?? 'uploads/brand/newlogo_white.png') }}"
                  alt="{{ $siteSettings['site_name'] ?? 'RNR Infra' }}"
                  fetchpriority="high"
                  decoding="async"
@@ -324,18 +335,18 @@
         </a>
 
         <!-- Desktop Mega Menu -->
-        <nav id="desktopMainNav" class="hidden lg:flex items-center gap-1 font-medium text-slate-200" style="font-size: 17.5px;">
-            <a href="{{ route('home') }}" class="px-3.5 py-2 rounded-lg hover:text-cyan-400 hover:bg-white/5 transition {{ request()->routeIs('home') ? 'text-cyan-400 font-semibold' : '' }}">
+        <nav id="desktopMainNav" class="hidden lg:flex items-center gap-1 font-medium text-slate-200">
+            <a href="{{ route('home') }}" class="py-2 rounded-lg hover:text-cyan-400 hover:bg-white/5 transition whitespace-nowrap {{ request()->routeIs('home') ? 'text-cyan-400 font-semibold' : '' }}">
                 Home
             </a>
 
             <!-- Projects Mega Dropdown -->
             <div class="relative rnr-nav-group">
-                <a href="{{ route('properties.index') }}" class="px-3.5 py-2 rounded-lg hover:text-cyan-400 hover:bg-white/5 transition inline-flex items-center gap-1 {{ request()->routeIs('properties.*') ? 'text-cyan-400 font-semibold' : '' }}">
+                <a href="{{ route('properties.index') }}" class="py-2 rounded-lg hover:text-cyan-400 hover:bg-white/5 transition inline-flex items-center gap-1 whitespace-nowrap {{ request()->routeIs('properties.*') ? 'text-cyan-400 font-semibold' : '' }}">
                     Projects
-                    <svg class="w-4 h-4 opacity-75" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+                    <svg class="w-4 h-4 opacity-75 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
                 </a>
-                <div class="rnr-nav-dropdown absolute left-0 top-full pt-2 w-[600px]">
+                <div class="rnr-nav-dropdown absolute left-0 top-full pt-2" style="width: min(600px, 92vw);">
                     <div class="bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200 p-6 grid grid-cols-3 gap-5">
                         <div>
                             <div class="text-xs font-bold uppercase tracking-wider text-rnr-teal mb-2.5 flex items-center gap-1.5">
@@ -406,7 +417,7 @@
                 <span id="rnrSavedCount" class="bg-cyan-500 text-rnr-navy font-bold text-xs px-1.5 py-0.5 rounded-full">0</span>
             </button>
 
-            <a href="{{ route('contact') }}" class="rnr-btn-shine px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-600 hover:from-cyan-400 hover:to-teal-500 text-white font-bold text-sm sm:text-base shadow-md shadow-cyan-500/25 transition hover:-translate-y-0.5 whitespace-nowrap">
+            <a href="{{ route('contact') }}" class="rnr-btn-shine px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-600 hover:from-cyan-400 hover:to-teal-500 text-white font-bold text-xs sm:text-base shadow-md shadow-cyan-500/25 transition hover:-translate-y-0.5 whitespace-nowrap">
                 Contact Us
             </a>
 
