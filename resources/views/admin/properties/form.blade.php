@@ -27,12 +27,12 @@
 
         <!-- Section 1: Identity & Location -->
         <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
-            <h2 class="text-lg font-extrabold text-[#0d1b2a] border-b border-slate-100 pb-2">1. Basic Project Details</h2>
+            <h2 class="rnr-admin-heading font-extrabold text-[#0d1b2a] border-b border-slate-100 pb-2.5">1. Basic Project Details</h2>
 
             <div>
-                <label class="block text-sm font-bold text-slate-700 mb-1.5">Property Title * <span class="font-normal text-slate-400">(e.g. Elan Town Centre Sector 67 Gurugram)</span></label>
+                <label class="block text-base font-bold text-slate-700 mb-1.5">Property Title * <span class="font-normal text-slate-400">(e.g. Elan Town Centre Sector 67 Gurugram)</span></label>
                 <input type="text" name="title" value="{{ old('title', $property->title) }}" required
-                       class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-[15px] focus:border-cyan-500 outline-none">
+                       class="w-full px-4 py-3 rounded-xl border border-slate-300 text-base font-medium focus:border-cyan-500 outline-none">
             </div>
 
             <div class="grid sm:grid-cols-3 gap-4">
@@ -79,7 +79,7 @@
 
         <!-- Section 2: Pricing & Specifications -->
         <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
-            <h2 class="text-lg font-extrabold text-[#0d1b2a] border-b border-slate-100 pb-2">2. Pricing, Sizes &amp; Project Specs</h2>
+            <h2 class="rnr-admin-heading font-extrabold text-[#0d1b2a] border-b border-slate-100 pb-2.5">2. Pricing, Sizes &amp; Project Specs</h2>
 
             <div class="grid sm:grid-cols-2 gap-4">
                 <div>
@@ -141,16 +141,16 @@
 
         <!-- Section 3: Description & Highlights -->
         <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
-            <h2 class="text-xl font-extrabold text-[#0d1b2a] border-b border-slate-100 pb-2.5">3. Description, Highlights &amp; Amenities</h2>
+            <h2 class="rnr-admin-heading font-extrabold text-[#0d1b2a] border-b border-slate-100 pb-2.5">3. Description, Highlights &amp; Amenities</h2>
 
             <div>
-                <label class="block text-[15px] font-bold text-slate-700 mb-1.5">Short Card Summary (1–2 lines)</label>
-                <textarea name="short_description" rows="2" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-base leading-relaxed outline-none focus:border-cyan-500">{{ old('short_description', $property->short_description) }}</textarea>
+                <label class="block text-base font-bold text-slate-700 mb-1.5">Short Card Summary (1–2 lines)</label>
+                <textarea name="short_description" rows="3" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-base leading-relaxed outline-none focus:border-cyan-500" style="font-size: 17px;">{{ old('short_description', $property->short_description) }}</textarea>
             </div>
 
             <div>
-                <label class="block text-[15px] font-bold text-slate-700 mb-1.5">Full Project Description</label>
-                <textarea name="description" rows="5" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-base leading-relaxed outline-none focus:border-cyan-500">{{ old('description', $property->description) }}</textarea>
+                <label class="block text-base font-bold text-slate-700 mb-1.5">Full Project Description</label>
+                <textarea name="description" rows="6" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-base leading-relaxed outline-none focus:border-cyan-500" style="font-size: 17px;">{{ old('description', $property->description) }}</textarea>
             </div>
 
             <div class="grid sm:grid-cols-2 gap-4">

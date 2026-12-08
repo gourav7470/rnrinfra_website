@@ -479,5 +479,29 @@ class PreloaderAndPerformanceTest extends TestCase
             ->assertStatus(200)
             ->assertDontSee('A-75, Sector 4, NOIDA')
             ->assertDontSee('branch_address');
+
+        // Verify all 12 requested Positions, modal, +2px nav fonts, and mouse animation are present
+        $this->get(route('page.careers'))
+            ->assertStatus(200)
+            ->assertSee('Digital Marketing Executive - General')
+            ->assertSee('Customer Care Executive - General')
+            ->assertSee('HR Recruiter - General')
+            ->assertSee('Hiring Freshers - General')
+            ->assertSee('B2B Lead Generation Executive - General')
+            ->assertSee('Accounts Executive - General')
+            ->assertSee('IT Executive - General')
+            ->assertSee('Listing Specialist - General')
+            ->assertSee('Quality Analyst - General')
+            ->assertSee('Amazon Global Business Manager - General')
+            ->assertSee('Associate DevOps Engineer – Automation & Python - General')
+            ->assertSee('Content Writer - General')
+            ->assertSee('id="jobDetailsModal"', false)
+            ->assertSee('font-size: 17.5px;', false)
+            ->assertSee('rnrCursorRing', false);
+
+        $this->actingAs($admin)->get(route('admin.jobs.create'))
+            ->assertStatus(200)
+            ->assertSee('font-size: 17px;', false)
+            ->assertSee('rnr-admin-heading', false);
     }
 }

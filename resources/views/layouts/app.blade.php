@@ -16,8 +16,8 @@
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
     <style>
-        html { font-size: 16px; overflow-x: clip; }
-        @media (min-width: 640px) { html { font-size: 16.5px; } }
+        html { font-size: 16.5px; overflow-x: clip; }
+        @media (min-width: 640px) { html { font-size: 17.5px; } }
         body { font-family: 'Poppins', system-ui, sans-serif; background: #f8fafc; color: #0f172a; font-size: 1rem; overflow-x: clip; }
         /* No scroll-reveal delay traps: keep images visible immediately */
         img { opacity: 1; }
@@ -169,14 +169,62 @@
         /* Mega dropdown animations */
         .rnr-nav-dropdown { opacity: 0; visibility: hidden; transform: translateY(10px); transition: all 0.22s ease; }
         .rnr-nav-group:hover .rnr-nav-dropdown { opacity: 1; visibility: visible; transform: translateY(0); }
+        #desktopMainNav > a,
+        #desktopMainNav > .rnr-nav-group > a { font-size: 17.5px; }
+        .rnr-nav-dropdown a { font-size: 15.5px; }
+        #rnrHeaderInner { height: 70px; }
+        @media (min-width: 640px) { #rnrHeaderInner { height: 82px; } }
 
-        /* CMS static page typography fallback */
+        /* CMS static page typography fallback (+2px readability) */
         .rnr-prose, .prose { overflow-wrap: anywhere; }
         .rnr-prose img, .rnr-prose iframe, .rnr-prose video, .prose img, .prose iframe, .prose video { max-width: 100%; height: auto; }
         .rnr-prose table, .prose table { display: block; max-width: 100%; overflow-x: auto; }
-        .rnr-prose h2 { font-size: 1.5rem; font-weight: 700; color: #0d1b2a; margin-bottom: 0.75rem; }
-        .rnr-prose h3 { font-size: 1.2rem; font-weight: 700; color: #0d1b2a; margin-bottom: 0.5rem; }
-        .rnr-prose p { color: #475569; line-height: 1.8; font-size: 1.05rem; }
+        .rnr-prose h2 { font-size: 1.65rem; font-weight: 700; color: #0d1b2a; margin-bottom: 0.75rem; }
+        .rnr-prose h3 { font-size: 1.32rem; font-weight: 700; color: #0d1b2a; margin-bottom: 0.5rem; }
+        .rnr-prose p { color: #475569; line-height: 1.85; font-size: 1.12rem; }
+
+        /* Interactive Desktop Mouse Glow + Card Spotlight */
+        @media (hover: hover) and (pointer: fine) {
+            #rnrCursorAura {
+                position: fixed; top: 0; left: 0; width: 220px; height: 220px;
+                border-radius: 9999px; pointer-events: none; z-index: 9996;
+                background: radial-gradient(circle, rgba(0, 188, 212, 0.13) 0%, rgba(212, 175, 55, 0.05) 45%, transparent 72%);
+                transform: translate3d(-50%, -50%, 0); opacity: 0;
+                transition: opacity 0.25s ease;
+                will-change: transform, opacity;
+            }
+            #rnrCursorRing {
+                position: fixed; top: 0; left: 0; width: 32px; height: 32px;
+                border-radius: 9999px; pointer-events: none; z-index: 9997;
+                border: 1.5px solid rgba(0, 188, 212, 0.6);
+                box-shadow: 0 0 14px rgba(0, 188, 212, 0.22);
+                transform: translate3d(-50%, -50%, 0) scale(1); opacity: 0;
+                transition: width 0.22s ease, height 0.22s ease, border-color 0.22s ease, background-color 0.22s ease, opacity 0.25s ease;
+                will-change: transform, width, height, opacity;
+            }
+            #rnrCursorRing.is-active {
+                width: 46px; height: 46px;
+                border-color: rgba(212, 175, 55, 0.85);
+                background-color: rgba(0, 188, 212, 0.08);
+            }
+            #rnrCursorRing.is-pressed {
+                transform: translate3d(-50%, -50%, 0) scale(0.84);
+            }
+            .rnr-card, .rnr-city-card, .rnr-collection-card {
+                position: relative;
+            }
+            .rnr-card::before, .rnr-career-card::before {
+                content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+                border-radius: inherit; opacity: 0; transition: opacity 0.28s ease;
+                background: radial-gradient(300px circle at var(--rnr-mx, 50%) var(--rnr-my, 50%), rgba(0, 188, 212, 0.11), transparent 68%);
+            }
+            .rnr-card:hover::before, .rnr-career-card:hover::before {
+                opacity: 1;
+            }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #rnrCursorAura, #rnrCursorRing, .rnr-card::before, .rnr-career-card::before { display: none !important; }
+        }
 
         /* Mobile menu scroll containment & touch shortlist button */
         #mobileMenu {
@@ -209,7 +257,7 @@
 @endphp
 
 <!-- TOP MICRO UTILITY BAR -->
-<div class="bg-rnr-navy text-slate-300 text-[13.5px] border-b border-white/10 hidden md:block relative z-[60]">
+<div class="bg-rnr-navy text-slate-300 border-b border-white/10 hidden md:block relative z-[60]" style="font-size: 15.5px;">
     <div class="max-w-7xl mx-auto px-4 py-2.5 flex items-center justify-between gap-4">
         <div class="flex items-center gap-5">
             <span class="text-slate-300 truncate max-w-md">
@@ -265,7 +313,7 @@
 
 <!-- STICKY GLASS-NAVY NAVBAR (Housing / 99acres Hybrid) -->
 <header class="sticky top-0 z-50 bg-rnr-dark/95 backdrop-blur-md border-b border-white/10 shadow-lg">
-    <div class="max-w-7xl mx-auto px-3 sm:px-4 h-[68px] sm:h-[78px] flex items-center justify-between gap-2 sm:gap-4">
+    <div id="rnrHeaderInner" class="max-w-7xl mx-auto px-3 sm:px-4 flex items-center justify-between gap-2 sm:gap-4">
         <!-- Logo -->
         <a href="{{ route('home') }}" class="flex items-center gap-2 sm:gap-3 shrink-0 group">
             <img src="{{ asset($siteSettings['logo_white'] ?? 'uploads/brand/newlogo_white.png') }}"
@@ -276,7 +324,7 @@
         </a>
 
         <!-- Desktop Mega Menu -->
-        <nav class="hidden lg:flex items-center gap-1 text-[15.5px] font-medium text-slate-200">
+        <nav id="desktopMainNav" class="hidden lg:flex items-center gap-1 font-medium text-slate-200" style="font-size: 17.5px;">
             <a href="{{ route('home') }}" class="px-3.5 py-2 rounded-lg hover:text-cyan-400 hover:bg-white/5 transition {{ request()->routeIs('home') ? 'text-cyan-400 font-semibold' : '' }}">
                 Home
             </a>
@@ -352,13 +400,13 @@
         <!-- Right Action Pills -->
         <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
             <!-- Saved / Shortlist Drawer Toggle -->
-            <button type="button" onclick="toggleSavedDrawer()" class="relative hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 text-sm font-semibold transition" title="Shortlisted Properties">
+            <button type="button" onclick="toggleSavedDrawer()" class="relative hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 text-base font-semibold transition" title="Shortlisted Properties">
                 <svg class="w-4 h-4 text-rose-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
                 <span class="hidden md:inline">Saved</span>
                 <span id="rnrSavedCount" class="bg-cyan-500 text-rnr-navy font-bold text-xs px-1.5 py-0.5 rounded-full">0</span>
             </button>
 
-            <a href="{{ route('contact') }}" class="rnr-btn-shine px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-600 hover:from-cyan-400 hover:to-teal-500 text-white font-bold text-xs sm:text-[15px] shadow-md shadow-cyan-500/25 transition hover:-translate-y-0.5 whitespace-nowrap">
+            <a href="{{ route('contact') }}" class="rnr-btn-shine px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-600 hover:from-cyan-400 hover:to-teal-500 text-white font-bold text-sm sm:text-base shadow-md shadow-cyan-500/25 transition hover:-translate-y-0.5 whitespace-nowrap">
                 Contact Us
             </a>
 
@@ -373,7 +421,7 @@
     </div>
 
     <!-- Mobile Menu -->
-    <div id="mobileMenu" class="hidden lg:hidden bg-rnr-navy border-t border-white/10 px-4 py-4 space-y-3 text-sm text-slate-200 shadow-2xl">
+    <div id="mobileMenu" class="hidden lg:hidden bg-rnr-navy border-t border-white/10 px-4 py-4 space-y-3 text-base text-slate-200 shadow-2xl">
         <div class="grid grid-cols-2 gap-2">
             <a href="{{ route('home') }}" class="py-2.5 px-3 rounded-xl font-semibold text-center border border-white/10 {{ request()->routeIs('home') ? 'bg-cyan-500/20 text-cyan-400 border-cyan-400/30' : 'bg-white/5 hover:bg-white/10 text-white' }}">Home</a>
             <a href="{{ route('properties.index') }}" class="py-2.5 px-3 rounded-xl font-semibold text-center border border-white/10 {{ request()->routeIs('properties.*') ? 'bg-cyan-500/20 text-cyan-400 border-cyan-400/30' : 'bg-white/5 hover:bg-white/10 text-cyan-400' }}">All Properties</a>
@@ -624,6 +672,75 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }, { threshold: 0.06, rootMargin: '60px 0px' });
     items.forEach(el => io.observe(el));
+});
+
+// Smooth mouse follow glow + interactive card radial spotlight (desktop fine-pointer only)
+document.addEventListener('DOMContentLoaded', function() {
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return;
+    }
+
+    const aura = document.createElement('div');
+    aura.id = 'rnrCursorAura';
+    const ring = document.createElement('div');
+    ring.id = 'rnrCursorRing';
+    document.body.appendChild(aura);
+    document.body.appendChild(ring);
+
+    let targetX = -100, targetY = -100;
+    let auraX = -100, auraY = -100;
+    let ringX = -100, ringY = -100;
+    let rafId = null;
+    let visible = false;
+
+    function tick() {
+        auraX += (targetX - auraX) * 0.14;
+        auraY += (targetY - auraY) * 0.14;
+        ringX += (targetX - ringX) * 0.28;
+        ringY += (targetY - ringY) * 0.28;
+
+        aura.style.left = auraX + 'px';
+        aura.style.top = auraY + 'px';
+        ring.style.left = ringX + 'px';
+        ring.style.top = ringY + 'px';
+
+        if (Math.abs(targetX - auraX) > 0.2 || Math.abs(targetY - auraY) > 0.2) {
+            rafId = requestAnimationFrame(tick);
+        } else {
+            rafId = null;
+        }
+    }
+
+    document.addEventListener('mousemove', function(e) {
+        targetX = e.clientX;
+        targetY = e.clientY;
+        if (!visible) {
+            auraX = ringX = targetX;
+            auraY = ringY = targetY;
+            aura.style.opacity = '1';
+            ring.style.opacity = '1';
+            visible = true;
+        }
+        if (!rafId) rafId = requestAnimationFrame(tick);
+
+        const card = e.target.closest('.rnr-card, .rnr-career-card');
+        if (card) {
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty('--rnr-mx', (e.clientX - rect.left) + 'px');
+            card.style.setProperty('--rnr-my', (e.clientY - rect.top) + 'px');
+        }
+
+        const interactive = e.target.closest('a, button, select, [role="button"], .rnr-card, .rnr-city-card, .rnr-collection-card');
+        ring.classList.toggle('is-active', Boolean(interactive));
+    }, { passive: true });
+
+    document.addEventListener('mousedown', function() { ring.classList.add('is-pressed'); });
+    document.addEventListener('mouseup', function() { ring.classList.remove('is-pressed'); });
+    document.addEventListener('mouseleave', function() {
+        aura.style.opacity = '0';
+        ring.style.opacity = '0';
+        visible = false;
+    });
 });
 </script>
 @stack('scripts')

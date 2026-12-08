@@ -13,9 +13,11 @@
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
     <style>
-        html { font-size: 16px; overflow-x: clip; }
-        @media (min-width: 640px) { html { font-size: 16.5px; } }
+        html { font-size: 16.5px; overflow-x: clip; }
+        @media (min-width: 640px) { html { font-size: 17.5px; } }
         body { font-family: 'Poppins', system-ui, sans-serif; font-size: 1rem; overflow-x: clip; }
+        .rnr-admin-nav > a { font-size: 17px; }
+        .rnr-admin-heading { font-size: 22px; }
     </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex">
@@ -29,7 +31,7 @@
             </a>
         </div>
 
-        <nav class="flex-1 p-3.5 space-y-1.5 text-[15px] overflow-y-auto">
+        <nav class="rnr-admin-nav flex-1 p-3.5 space-y-1.5 overflow-y-auto" style="font-size: 17px;">
             @include('admin.layouts.nav-items')
         </nav>
 
@@ -53,7 +55,7 @@
                 <span class="font-extrabold text-white text-base">RNR Admin Menu</span>
                 <button type="button" onclick="document.getElementById('adminMobileDrawer').classList.add('hidden')" class="w-8 h-8 rounded-lg bg-white/10 text-white font-bold">&times;</button>
             </div>
-            <nav class="flex-1 p-3.5 space-y-1.5 text-[15px] overflow-y-auto">
+            <nav class="rnr-admin-nav flex-1 p-3.5 space-y-1.5 overflow-y-auto" style="font-size: 17px;">
                 @include('admin.layouts.nav-items')
             </nav>
             <div class="p-4 border-t border-white/10">
@@ -73,16 +75,16 @@
                 <button type="button" onclick="document.getElementById('adminMobileDrawer').classList.remove('hidden')" class="md:hidden p-2 rounded-lg bg-slate-100 text-[#0d1b2a] shrink-0" title="Menu">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
                 </button>
-                <h1 id="adminHeaderPageTitle" class="text-base sm:text-xl font-extrabold text-[#0d1b2a] truncate">@yield('page_title', 'Dashboard')</h1>
+                <h1 id="adminHeaderPageTitle" class="text-lg sm:text-2xl font-extrabold text-[#0d1b2a] truncate">@yield('page_title', 'Dashboard')</h1>
             </div>
             <div class="flex items-center gap-2 sm:gap-3 shrink-0">
                 @if(auth()->user()?->hasPermission('properties'))
-                <a href="{{ route('admin.properties.create') }}" class="px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-[#0d1b2a] hover:bg-cyan-600 text-white text-xs sm:text-sm font-bold transition whitespace-nowrap">
+                <a href="{{ route('admin.properties.create') }}" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-[#0d1b2a] hover:bg-cyan-600 text-white text-sm sm:text-base font-bold transition whitespace-nowrap">
                     + New <span class="hidden sm:inline">Property</span>
                 </a>
                 @endif
-                <a href="{{ route('home') }}" target="_blank" class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs sm:text-sm font-bold whitespace-nowrap">Site &nearr;</a>
-                <span class="hidden sm:inline-flex items-center gap-1.5 text-sm font-medium text-slate-600">
+                <a href="{{ route('home') }}" target="_blank" class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm sm:text-base font-bold whitespace-nowrap">Site &nearr;</a>
+                <span class="hidden sm:inline-flex items-center gap-1.5 text-[15px] font-medium text-slate-600">
                     <span>{{ auth()->user()?->name }}</span>
                     <span class="text-[11px] font-bold px-2 py-0.5 rounded-full {{ auth()->user()?->isSuperAdmin() ? 'bg-[#09121d] text-amber-300' : 'bg-cyan-100 text-cyan-800' }}">
                         {{ auth()->user()?->roleLabel() }}

@@ -61,7 +61,7 @@
             <span class="text-xs font-semibold px-2.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-100">{{ $property->possession_status }}</span>
         </div>
 
-        <h3 class="text-[19px] font-bold text-rnr-dark leading-snug mb-1.5 group-hover:text-rnr-teal transition line-clamp-1">
+        <h3 class="text-xl font-bold text-rnr-dark leading-snug mb-1.5 group-hover:text-rnr-teal transition line-clamp-1">
             <a href="{{ route('properties.show', $property->slug) }}">{{ $property->title }}</a>
         </h3>
 
@@ -82,7 +82,7 @@
             </div>
         </div>
 
-        <p class="text-sm text-slate-600 leading-relaxed mb-4 line-clamp-2 flex-1">
+        <p class="text-[15.5px] text-slate-600 leading-relaxed mb-4 line-clamp-2 flex-1">
             {{ $property->short_description }}
         </p>
 

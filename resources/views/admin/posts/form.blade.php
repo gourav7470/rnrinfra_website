@@ -9,8 +9,8 @@
     @if($post->exists) @method('PUT') @endif
 
     <div>
-        <label class="block text-sm font-bold text-slate-700 mb-1.5">Article Title *</label>
-        <input type="text" name="title" value="{{ old('title', $post->title) }}" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-[15px] outline-none focus:border-cyan-500">
+        <label class="block text-base font-bold text-slate-700 mb-1.5">Article Title *</label>
+        <input type="text" name="title" value="{{ old('title', $post->title) }}" required class="w-full px-4 py-3 rounded-xl border border-slate-300 text-base font-medium outline-none focus:border-cyan-500">
     </div>
 
     <div class="grid sm:grid-cols-3 gap-4 items-start">
@@ -32,13 +32,13 @@
     </div>
 
     <div>
-        <label class="block text-sm font-bold text-slate-700 mb-1.5">Short Excerpt</label>
-        <textarea name="excerpt" rows="2" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-[15px] outline-none">{{ old('excerpt', $post->excerpt) }}</textarea>
+        <label class="block text-base font-bold text-slate-700 mb-1.5">Short Excerpt</label>
+        <textarea name="excerpt" rows="3" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-base leading-relaxed outline-none focus:border-cyan-500">{{ old('excerpt', $post->excerpt) }}</textarea>
     </div>
 
     <div>
-        <label class="block text-sm font-bold text-slate-700 mb-1.5">Full Article Content (HTML or Text) *</label>
-        <textarea name="content" rows="12" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-mono outline-none">{{ old('content', $post->content) }}</textarea>
+        <label class="block text-base font-bold text-slate-700 mb-1.5">Full Article Content (HTML or Text) *</label>
+        <textarea name="content" rows="12" required class="w-full px-4 py-3 rounded-xl border border-slate-300 text-[15.5px] font-mono leading-relaxed outline-none focus:border-cyan-500">{{ old('content', $post->content) }}</textarea>
     </div>
 
     <label class="flex items-center gap-2 text-sm font-bold">

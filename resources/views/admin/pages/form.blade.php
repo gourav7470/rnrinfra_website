@@ -9,23 +9,23 @@
 
     <div class="grid sm:grid-cols-2 gap-4">
         <div>
-            <label class="block text-sm font-bold text-slate-700 mb-1.5">Page Title *</label>
-            <input type="text" name="title" value="{{ old('title', $page->title) }}" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-[15px] outline-none focus:border-cyan-500">
+            <label class="block text-base font-bold text-slate-700 mb-1.5">Page Title *</label>
+            <input type="text" name="title" value="{{ old('title', $page->title) }}" required class="w-full px-4 py-3 rounded-xl border border-slate-300 text-base font-medium outline-none focus:border-cyan-500">
         </div>
         <div>
-            <label class="block text-sm font-bold text-slate-700 mb-1.5">Top Hero Pill</label>
-            <input type="text" name="hero_pill" value="{{ old('hero_pill', $page->hero_pill) }}" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-[15px] outline-none focus:border-cyan-500">
+            <label class="block text-base font-bold text-slate-700 mb-1.5">Top Hero Pill</label>
+            <input type="text" name="hero_pill" value="{{ old('hero_pill', $page->hero_pill) }}" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-base outline-none focus:border-cyan-500">
         </div>
     </div>
 
     <div>
-        <label class="block text-sm font-bold text-slate-700 mb-1.5">Hero Subtitle</label>
-        <textarea name="hero_subtitle" rows="2" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-[15px] outline-none">{{ old('hero_subtitle', $page->hero_subtitle) }}</textarea>
+        <label class="block text-base font-bold text-slate-700 mb-1.5">Hero Subtitle</label>
+        <textarea name="hero_subtitle" rows="3" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-base leading-relaxed outline-none focus:border-cyan-500">{{ old('hero_subtitle', $page->hero_subtitle) }}</textarea>
     </div>
 
     <div>
-        <label class="block text-sm font-bold text-slate-700 mb-1.5">Page Body HTML *</label>
-        <textarea name="content" rows="14" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-mono outline-none">{{ old('content', $page->content) }}</textarea>
+        <label class="block text-base font-bold text-slate-700 mb-1.5">Page Body HTML *</label>
+        <textarea name="content" rows="14" required class="w-full px-4 py-3 rounded-xl border border-slate-300 text-[15.5px] font-mono leading-relaxed outline-none focus:border-cyan-500">{{ old('content', $page->content) }}</textarea>
     </div>
 
     <div class="flex justify-end gap-3">
