@@ -500,6 +500,8 @@ class PreloaderAndPerformanceTest extends TestCase
             ->assertSee('<option value="other"', false)
             ->assertSee('>Other</option>', false)
             ->assertSee('id="jobDetailsModal"', false)
+            ->assertSee('id="modalScrollBody"', false)
+            ->assertSee('min-height: 0;', false)
             ->assertSee('font-size: 17.5px;', false)
             ->assertSee('rnrCursorRing', false);
 

@@ -217,61 +217,61 @@
 </section>
 
 <!-- JOB DETAILS MODAL (RNR Navy & Cyan Theme) -->
-<div id="jobDetailsModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5"
+<div id="jobDetailsModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-5"
      style="z-index: 90;"
      role="dialog" aria-modal="true" aria-labelledby="modalJobTitle"
      onclick="if (event.target === this) closeJobDetailModal()">
-    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden border border-slate-200 flex flex-col" style="max-height: 92dvh;">
-        <!-- Dark Navy Modal Header -->
-        <div class="bg-gradient-to-r from-[#09121d] to-[#162a45] text-white p-5 sm:p-6 relative shrink-0">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden border border-slate-200 flex flex-col" style="max-height: 90dvh;">
+        <!-- Dark Navy Modal Header (compact on mobile so middle content has generous room) -->
+        <div class="bg-gradient-to-r from-[#09121d] to-[#162a45] text-white p-3.5 sm:p-6 relative shrink-0">
             <button type="button" onclick="closeJobDetailModal()" aria-label="Close Job Details"
-                    class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center transition">
+                    class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center transition">
                 &times;
             </button>
-            <span id="modalJobTypeBadge" class="inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/30 mb-3">
+            <span id="modalJobTypeBadge" class="inline-block text-[10px] sm:text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/30 mb-1.5 sm:mb-3">
                 FULL_TIME
             </span>
-            <h3 id="modalJobTitle" class="text-2xl sm:text-4xl font-extrabold leading-snug" style="padding-right: 2.5rem;">Position Title</h3>
-            <div class="flex flex-wrap items-center gap-4 text-sm text-slate-300 mt-3">
+            <h3 id="modalJobTitle" class="text-lg sm:text-2xl font-extrabold leading-snug" style="padding-right: 2.25rem;">Position Title</h3>
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 sm:gap-4 text-xs sm:text-sm text-slate-300 mt-1.5 sm:mt-3">
                 <span class="inline-flex items-center gap-1.5">
-                    <svg class="w-4 h-4 text-cyan-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                    <svg class="w-3.5 h-3.5 text-cyan-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
                     <span id="modalJobDept">General</span>
                 </span>
-                <span class="inline-flex items-center gap-1.5">
-                    <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                    <span id="modalJobLocation">Noida</span>
+                <span class="inline-flex items-center gap-1.5 min-w-0">
+                    <svg class="w-3.5 h-3.5 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    <span id="modalJobLocation" class="break-words">Noida</span>
                 </span>
             </div>
         </div>
 
         <!-- Scrollable Modal Body -->
-        <div class="p-5 sm:p-6 space-y-5 flex-1 overflow-y-auto">
+        <div id="modalScrollBody" class="p-3.5 sm:p-6 space-y-3.5 sm:space-y-5 flex-1 overflow-y-auto" style="min-height: 0; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;">
             <div id="modalOverviewBlock">
-                <h4 class="text-lg font-extrabold text-rnr-dark mb-1.5">Role Overview</h4>
-                <p id="modalJobSummary" class="text-[15.5px] text-slate-600 leading-relaxed"></p>
+                <h4 class="text-base sm:text-lg font-extrabold text-rnr-dark mb-1">Role Overview</h4>
+                <p id="modalJobSummary" class="text-sm sm:text-[15.5px] text-slate-600 leading-relaxed"></p>
             </div>
 
-            <div class="bg-slate-50 rounded-2xl border border-slate-200 p-5">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                    <h4 class="text-lg font-extrabold text-rnr-dark">Details &amp; Requirements</h4>
-                    <span id="modalJobMeta" class="text-xs font-bold px-2.5 py-1 rounded-full bg-cyan-50 text-cyan-700 border border-cyan-200"></span>
+            <div class="bg-slate-50 rounded-2xl border border-slate-200 p-3.5 sm:p-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 sm:mb-3">
+                    <h4 class="text-base sm:text-lg font-extrabold text-rnr-dark">Details &amp; Requirements</h4>
+                    <span id="modalJobMeta" class="text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-cyan-50 text-cyan-700 border border-cyan-200"></span>
                 </div>
-                <div id="modalJobDescription" class="text-[15.5px] text-slate-700 leading-relaxed whitespace-pre-line"></div>
+                <div id="modalJobDescription" class="text-sm sm:text-[15.5px] text-slate-700 leading-relaxed whitespace-pre-line"></div>
             </div>
         </div>
 
-        <!-- Modal Footer -->
-        <div class="px-5 sm:px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
-            <div class="text-sm text-slate-500 font-medium">
+        <!-- Modal Footer (compact single-line buttons) -->
+        <div class="px-3.5 py-3 sm:px-6 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div class="text-xs sm:text-sm text-slate-500 font-medium">
                 Posted: <span id="modalJobPosted" class="font-semibold text-slate-700"></span>
             </div>
-            <div class="grid grid-cols-2 sm:flex sm:items-center gap-2.5">
+            <div class="flex items-center gap-2">
                 <button type="button" onclick="closeJobDetailModal()"
-                        class="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-sm font-bold transition">
+                        class="px-3.5 py-1.5 sm:px-5 sm:py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-bold whitespace-nowrap transition">
                     Close
                 </button>
                 <button type="button" id="modalApplyNowBtn"
-                        class="rnr-btn-shine w-full sm:w-auto px-6 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-600 hover:from-cyan-400 hover:to-teal-500 text-white text-sm font-bold shadow transition">
+                        class="rnr-btn-shine px-4 py-1.5 sm:px-5 sm:py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-600 hover:from-cyan-400 hover:to-teal-500 text-white text-xs sm:text-sm font-bold whitespace-nowrap shadow transition">
                     Apply Now &rarr;
                 </button>
             </div>
@@ -315,6 +315,8 @@ function openJobDetailModal(jobId) {
     };
 
     modal.classList.remove('hidden');
+    const scrollBody = document.getElementById('modalScrollBody');
+    if (scrollBody) scrollBody.scrollTop = 0;
     document.body.style.overflow = 'hidden';
 }
 
