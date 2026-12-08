@@ -43,7 +43,15 @@ class ContentController extends Controller
             'full_name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:150'],
             'phone' => ['required', 'string', 'max:40'],
-            'career_job_id' => ['required', 'exists:career_jobs,id'],
+            'career_job_id' => [
+                'required',
+                function ($attribute, $value, $fail) {
+                    if ($value !== 'other' && !CareerJob::whereKey($value)->exists()) {
+                        $fail('Please select a valid position applied for.');
+                    }
+                },
+            ],
+            'other_position' => ['nullable', 'string', 'max:150'],
             'experience' => ['required', 'string', 'max:80'],
             'current_company' => ['nullable', 'string', 'max:150'],
             'resume' => ['required', 'file', 'mimes:pdf,doc,docx', 'max:5120'],
@@ -55,13 +63,19 @@ class ContentController extends Controller
             'resume.max' => 'Resume size must not exceed 5MB.',
         ]);
 
-        $job = CareerJob::findOrFail($validated['career_job_id']);
+        $isOther = $validated['career_job_id'] === 'other';
+        $job = $isOther ? null : CareerJob::findOrFail($validated['career_job_id']);
+        $customRole = trim((string) ($validated['other_position'] ?? ''));
+        $positionLabel = $isOther
+            ? ($customRole !== '' ? "Other ({$customRole})" : 'Other')
+            : $job->display_label;
+
         $file = $request->file('resume');
         $storedPath = Storage::disk('local')->putFile('resumes', $file);
 
         JobApplication::create([
-            'career_job_id' => $job->id,
-            'position_title' => $job->display_label,
+            'career_job_id' => $job?->id,
+            'position_title' => $positionLabel,
             'full_name' => $validated['full_name'],
             'email' => $validated['email'],
             'phone' => $validated['phone'],
@@ -74,7 +88,7 @@ class ContentController extends Controller
         ]);
 
         return redirect(route('page.careers') . '#jobApplicationForm')
-            ->with('career_success', "Thank you, {$validated['full_name']}! Your application for \"{$job->display_label}\" has been received. Our HR desk will reach out shortly.");
+            ->with('career_success', "Thank you, {$validated['full_name']}! Your application for \"{$positionLabel}\" has been received. Our HR desk will reach out shortly.");
     }
 
     public function blogIndex(Request $request)

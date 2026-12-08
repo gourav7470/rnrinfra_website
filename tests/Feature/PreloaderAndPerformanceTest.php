@@ -480,24 +480,43 @@ class PreloaderAndPerformanceTest extends TestCase
             ->assertDontSee('A-75, Sector 4, NOIDA')
             ->assertDontSee('branch_address');
 
-        // Verify all 12 requested Positions, modal, +2px nav fonts, and mouse animation are present
+        // Verify all 12 requested Positions render cleanly without '- General', plus 'Other' option support
         $this->get(route('page.careers'))
             ->assertStatus(200)
-            ->assertSee('Digital Marketing Executive - General')
-            ->assertSee('Customer Care Executive - General')
-            ->assertSee('HR Recruiter - General')
-            ->assertSee('Hiring Freshers - General')
-            ->assertSee('B2B Lead Generation Executive - General')
-            ->assertSee('Accounts Executive - General')
-            ->assertSee('IT Executive - General')
-            ->assertSee('Listing Specialist - General')
-            ->assertSee('Quality Analyst - General')
-            ->assertSee('Amazon Global Business Manager - General')
-            ->assertSee('Associate DevOps Engineer – Automation & Python - General')
-            ->assertSee('Content Writer - General')
+            ->assertSee('Digital Marketing Executive')
+            ->assertSee('Customer Care Executive')
+            ->assertSee('HR Recruiter')
+            ->assertSee('Hiring Freshers')
+            ->assertSee('B2B Lead Generation Executive')
+            ->assertSee('Accounts Executive')
+            ->assertSee('IT Executive')
+            ->assertSee('Listing Specialist')
+            ->assertSee('Quality Analyst')
+            ->assertSee('Amazon Global Business Manager')
+            ->assertSee('Associate DevOps Engineer – Automation & Python')
+            ->assertSee('Content Writer')
+            ->assertDontSee('Digital Marketing Executive - General')
+            ->assertDontSee('Content Writer - General')
+            ->assertSee('<option value="other"', false)
+            ->assertSee('>Other</option>', false)
             ->assertSee('id="jobDetailsModal"', false)
             ->assertSee('font-size: 17.5px;', false)
             ->assertSee('rnrCursorRing', false);
+
+        // Candidate applying with 'Other' + custom specified role saves cleanly
+        $this->post(route('careers.apply'), [
+            'full_name' => 'Rohan Mehta',
+            'email' => 'rohan.other@example.com',
+            'phone' => '9876509988',
+            'career_job_id' => 'other',
+            'other_position' => 'Business Development Manager',
+            'experience' => '4 years',
+            'resume' => UploadedFile::fake()->create('rohan_cv.pdf', 80, 'application/pdf'),
+        ])->assertRedirect(route('page.careers') . '#jobApplicationForm');
+
+        $otherApp = JobApplication::where('email', 'rohan.other@example.com')->firstOrFail();
+        $this->assertNull($otherApp->career_job_id);
+        $this->assertSame('Other (Business Development Manager)', $otherApp->position_title);
 
         $this->actingAs($admin)->get(route('admin.jobs.create'))
             ->assertStatus(200)

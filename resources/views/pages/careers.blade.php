@@ -156,15 +156,20 @@
 
                 <div>
                     <label class="block text-[15px] font-bold text-slate-700 mb-1.5">Position Applied For <span class="text-rose-500">*</span></label>
-                    <select name="career_job_id" id="careerJobSelect" required
+                    <select name="career_job_id" id="careerJobSelect" required onchange="toggleOtherPositionField(this)"
                             class="w-full px-4 py-3 rounded-xl border border-slate-300 text-[15.5px] text-slate-800 bg-white outline-none focus:border-cyan-500 cursor-pointer">
                         <option value="">Select a position</option>
                         @foreach($jobs as $job)
-                            <option value="{{ $job->id }}" {{ (string) old('career_job_id', request('job')) === (string) $job->id ? 'selected' : '' }}>
-                                {{ $job->display_label }}
-                            </option>
+                            <option value="{{ $job->id }}" {{ (string) old('career_job_id', request('job')) === (string) $job->id ? 'selected' : '' }}>{{ $job->display_label }}</option>
                         @endforeach
+                        <option value="other" {{ old('career_job_id', request('job')) === 'other' ? 'selected' : '' }}>Other</option>
                     </select>
+                    <div id="otherPositionWrap" class="{{ old('career_job_id', request('job')) === 'other' ? '' : 'hidden' }} mt-2.5">
+                        <label for="otherPositionInput" class="block text-sm font-bold text-slate-700 mb-1">Specify Position <span class="font-normal text-slate-400">(optional)</span></label>
+                        <input type="text" id="otherPositionInput" name="other_position" value="{{ old('other_position') }}"
+                               placeholder="Enter desired role or position title"
+                               class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-[15px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-cyan-500">
+                    </div>
                 </div>
 
                 <div>
@@ -324,9 +329,21 @@ document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') closeJobDetailModal();
 });
 
+function toggleOtherPositionField(selectEl) {
+    const wrap = document.getElementById('otherPositionWrap');
+    const inp = document.getElementById('otherPositionInput');
+    if (!wrap || !selectEl) return;
+    const isOther = selectEl.value === 'other';
+    wrap.classList.toggle('hidden', !isOther);
+    if (isOther && inp) inp.focus();
+}
+
 function selectJobForApplication(jobId) {
     const sel = document.getElementById('careerJobSelect');
-    if (sel) sel.value = String(jobId);
+    if (sel) {
+        sel.value = String(jobId);
+        toggleOtherPositionField(sel);
+    }
     const formSec = document.getElementById('jobApplicationForm');
     if (formSec) formSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }

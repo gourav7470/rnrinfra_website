@@ -45,7 +45,7 @@
                        value="{{ old('department', $job->department) }}"
                        placeholder="e.g., General, Sales & Advisory"
                        class="w-full px-4 py-3 rounded-xl border border-slate-300 text-[15.5px] text-[#0d1b2a] focus:outline-none focus:border-cyan-500">
-                <p class="text-xs text-slate-400 mt-1">Shown in dropdown as: Job Title - Department</p>
+                <p class="text-xs text-slate-400 mt-1">Leave as General/blank to show only Job Title in dropdown, or enter a custom department.</p>
             </div>
 
             <div>

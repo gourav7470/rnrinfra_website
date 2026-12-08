@@ -37,6 +37,8 @@ class CareerJob extends Model
     {
         $dept = trim((string) $this->department);
 
-        return $dept !== '' ? "{$this->title} - {$dept}" : $this->title;
+        return ($dept !== '' && strcasecmp($dept, 'General') !== 0)
+            ? "{$this->title} - {$dept}"
+            : $this->title;
     }
 }
