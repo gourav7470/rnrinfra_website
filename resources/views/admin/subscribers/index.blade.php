@@ -28,7 +28,7 @@
                     <td class="px-4 py-3.5 font-bold text-[#0d1b2a]">{{ $sub->email }}</td>
                     <td class="px-4 py-3.5">{{ $sub->phone ?: '—' }}</td>
                     <td class="px-4 py-3.5 uppercase text-xs font-bold text-slate-500">{{ $sub->source }}</td>
-                    <td class="px-4 py-3.5 text-slate-500 text-xs">{{ $sub->created_at?->format('d M Y, h:i A') }}</td>
+                    <td class="px-4 py-3.5 text-slate-500 text-xs">{{ $sub->created_at?->timezone(config('app.timezone', 'Asia/Kolkata'))->format('d M Y, h:i A') }} IST</td>
                     <td class="px-4 py-3.5 text-right">
                         @if(auth()->user()?->hasPermission('can_delete'))
                         <form action="{{ route('admin.subscribers.destroy', $sub) }}" method="POST" class="inline" onsubmit="return confirm('Remove subscriber?')">

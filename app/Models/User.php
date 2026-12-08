@@ -86,6 +86,11 @@ class User extends Authenticatable
                 'desc' => 'View VIP email and WhatsApp newsletter subscribers.',
                 'group' => 'modules',
             ],
+            'careers' => [
+                'label' => 'Careers & Job Applications',
+                'desc' => 'Add/edit open job positions and review candidate job applications & resumes.',
+                'group' => 'modules',
+            ],
             'posts' => [
                 'label' => 'Blog Articles',
                 'desc' => 'Create, edit, and publish market insight blog articles.',

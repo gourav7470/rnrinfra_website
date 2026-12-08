@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\CareerJob;
 use App\Models\City;
 use App\Models\Inquiry;
 use App\Models\Page;
@@ -138,6 +139,67 @@ class RnrDataSeeder extends Seeder
                 'phone' => '+91 9876543210',
                 'source' => 'footer',
             ]);
+        }
+
+        // 8. Initial Career Openings (if empty)
+        if (CareerJob::count() === 0) {
+            $jobs = [
+                [
+                    'title' => 'Senior Investment Advisor',
+                    'slug' => 'senior-investment-advisor',
+                    'department' => 'Commercial & Luxury',
+                    'location' => 'Noida Sector 85 & Gurugram',
+                    'employment_type' => 'Full-Time',
+                    'experience_required' => '3-6 Years',
+                    'salary_display' => 'Competitive + Incentives',
+                    'summary' => 'Consult HNIs, corporate buyers & NRI clients across flagship NCR launches with transparent builder inventory.',
+                    'description' => "Key Responsibilities:\n- Advise HNI, corporate, and NRI investors on RERA-verified commercial and luxury residential portfolios across Noida and Gurugram.\n- Conduct site walkthroughs, financial ROI projections, and direct developer allocation coordination.\n- Build long-term client relationships with complete post-allotment assistance.\n\nRequirements:\n- 3-6 years of proven consultative sales experience in real estate or wealth advisory.\n- Strong communication, presentation, and negotiation skills.",
+                    'is_active' => true,
+                    'sort_order' => 1,
+                ],
+                [
+                    'title' => 'Client Relations & Site Inspection Specialist',
+                    'slug' => 'client-relations-site-inspection-specialist',
+                    'department' => 'CRM & Operations',
+                    'location' => 'Noida',
+                    'employment_type' => 'Full-Time',
+                    'experience_required' => '1-3 Years',
+                    'salary_display' => 'Best in Industry',
+                    'summary' => 'Coordinate VIP client site visits, RERA documentation handovers, and developer allocation desks.',
+                    'description' => "Key Responsibilities:\n- Coordinate scheduled site visits, client onboarding, and builder desk follow-ups.\n- Maintain CRM inquiry status updates, documentation checklists, and client satisfaction metrics.\n\nRequirements:\n- 1-3 years experience in client servicing, CRM operations, or real estate coordination.\n- Organized, detail-oriented, and fluent in English and Hindi.",
+                    'is_active' => true,
+                    'sort_order' => 2,
+                ],
+                [
+                    'title' => 'Digital Marketing Executive',
+                    'slug' => 'digital-marketing-executive',
+                    'department' => 'General',
+                    'location' => 'Noida',
+                    'employment_type' => 'Full-Time',
+                    'experience_required' => '1-3 Years',
+                    'salary_display' => 'Best in Industry',
+                    'summary' => 'Manage performance campaigns, SEO landing pages, and lead generation funnels for RNR Infra projects.',
+                    'description' => "Key Responsibilities:\n- Plan and optimize Meta, Google Search, and YouTube campaigns for real estate launches.\n- Improve organic search rankings, ad creatives, and landing page conversion rates.\n\nRequirements:\n- Hands-on experience with Google Ads, Meta Ads Manager, GA4, and SEO best practices.",
+                    'is_active' => true,
+                    'sort_order' => 3,
+                ],
+                [
+                    'title' => 'HR & Talent Acquisition Executive',
+                    'slug' => 'hr-talent-acquisition-executive',
+                    'department' => 'General',
+                    'location' => 'Noida',
+                    'employment_type' => 'Full-Time',
+                    'experience_required' => '1-4 Years',
+                    'salary_display' => 'Best in Industry',
+                    'summary' => 'Drive end-to-end hiring, onboarding, and team engagement for sales, marketing, and operations desks.',
+                    'description' => "Key Responsibilities:\n- Source, screen, and schedule interviews for advisory, marketing, and CRM openings.\n- Coordinate onboarding, attendance/HR documentation, and performance review cycles.\n\nRequirements:\n- 1-4 years in recruitment / HR operations, preferably in real estate or corporate services.",
+                    'is_active' => true,
+                    'sort_order' => 4,
+                ],
+            ];
+            foreach ($jobs as $j) {
+                CareerJob::updateOrCreate(['slug' => $j['slug']], $j);
+            }
         }
     }
 }

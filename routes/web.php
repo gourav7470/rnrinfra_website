@@ -1,9 +1,11 @@
 <?php
 
 use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\CareerJobController;
 use App\Http\Controllers\Admin\CityController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\InquiryController;
+use App\Http\Controllers\Admin\JobApplicationController;
 use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\PropertyController as AdminPropertyController;
@@ -50,7 +52,8 @@ Route::get('/our-story', fn () => app(ContentController::class)->pageShow('our-s
 Route::get('/due-diligence-process', fn () => app(ContentController::class)->pageShow('due-diligence-process'))->name('page.diligence');
 Route::get('/why-commercial-real-estate', fn () => app(ContentController::class)->pageShow('why-commercial-real-estate'))->name('page.why-cre');
 Route::get('/knowledge-centre', fn () => app(ContentController::class)->pageShow('knowledge-centre'))->name('page.knowledge');
-Route::get('/careers', fn () => app(ContentController::class)->pageShow('careers'))->name('page.careers');
+Route::get('/careers', [ContentController::class, 'careers'])->name('page.careers');
+Route::post('/careers/apply', [ContentController::class, 'applyCareer'])->name('careers.apply');
 
 // Blog & Contact Us
 Route::get('/blog', [ContentController::class, 'blogIndex'])->name('blog.index');
@@ -109,6 +112,24 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('subscribers/export/csv', [SubscriberController::class, 'exportCsv'])
             ->middleware('admin:subscribers,can_export')
             ->name('subscribers.export');
+
+        // Careers Jobs & Job Applications CRM
+        Route::middleware('admin:careers')->group(function () {
+            Route::resource('jobs', CareerJobController::class)->except(['show', 'destroy']);
+            Route::post('jobs/{job}/toggle-active', [CareerJobController::class, 'toggleActive'])->name('jobs.toggle-active');
+            Route::get('job-applications', [JobApplicationController::class, 'index'])->name('job-applications.index');
+            Route::patch('job-applications/{application}/status', [JobApplicationController::class, 'updateStatus'])->name('job-applications.status');
+            Route::get('job-applications/{application}/resume', [JobApplicationController::class, 'downloadResume'])->name('job-applications.resume');
+        });
+        Route::delete('jobs/{job}', [CareerJobController::class, 'destroy'])
+            ->middleware('admin:careers,can_delete')
+            ->name('jobs.destroy');
+        Route::delete('job-applications/{application}', [JobApplicationController::class, 'destroy'])
+            ->middleware('admin:careers,can_delete')
+            ->name('job-applications.destroy');
+        Route::get('job-applications/export/csv', [JobApplicationController::class, 'exportCsv'])
+            ->middleware('admin:careers,can_export')
+            ->name('job-applications.export');
 
         // Blog Posts & Static Pages & Cities
         Route::resource('posts', PostController::class)

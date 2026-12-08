@@ -39,7 +39,7 @@
                         <div class="font-bold text-[#0d1b2a] text-[15px]">{{ $inq->name }}</div>
                         <div class="font-semibold text-cyan-700">{{ $inq->phone }}</div>
                         @if($inq->email) <div class="text-slate-500 text-xs">{{ $inq->email }}</div> @endif
-                        <div class="text-xs text-slate-400 mt-1">{{ $inq->created_at?->format('d M Y, h:i A') }}</div>
+                        <div class="text-xs text-slate-400 mt-1">{{ $inq->created_at?->timezone(config('app.timezone', 'Asia/Kolkata'))->format('d M Y, h:i A') }} IST</div>
                     </td>
                     <td class="px-4 py-3.5 max-w-xs">
                         @if($inq->property)

@@ -31,6 +31,9 @@ class AppServiceProvider extends ServiceProvider
             if (!isset($view->getData()['newLeadsCount'])) {
                 $view->with('newLeadsCount', PortalCache::newLeadsCount());
             }
+            if (!isset($view->getData()['newJobAppsCount'])) {
+                $view->with('newJobAppsCount', PortalCache::newJobApplicationsCount());
+            }
         });
     }
 }

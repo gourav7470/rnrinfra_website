@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\City;
 use App\Models\Inquiry;
+use App\Models\JobApplication;
 use App\Models\Post;
 use App\Models\Property;
 use App\Models\SiteSetting;
@@ -61,6 +62,15 @@ class PortalCache
     {
         try {
             return Inquiry::where('status', 'new')->count();
+        } catch (\Throwable) {
+            return 0;
+        }
+    }
+
+    public static function newJobApplicationsCount(): int
+    {
+        try {
+            return JobApplication::where('status', 'new')->count();
         } catch (\Throwable) {
             return 0;
         }

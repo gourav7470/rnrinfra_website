@@ -49,11 +49,11 @@ class InquiryController extends Controller
         $rows = Inquiry::with('property')->latest()->get();
         return response()->streamDownload(function () use ($rows) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['ID', 'Date', 'Name', 'Phone', 'Email', 'City', 'Category', 'Budget', 'Property', 'Status', 'Source', 'Message', 'Notes']);
+            fputcsv($out, ['ID', 'Date & Time (IST)', 'Name', 'Phone', 'Email', 'City', 'Category', 'Budget', 'Property', 'Status', 'Source', 'Message', 'Notes']);
             foreach ($rows as $r) {
                 fputcsv($out, [
                     $r->id,
-                    $r->created_at?->format('Y-m-d H:i'),
+                    $r->created_at?->timezone(config('app.timezone', 'Asia/Kolkata'))->format('Y-m-d h:i A'),
                     $r->name,
                     $r->phone,
                     $r->email,
@@ -68,6 +68,6 @@ class InquiryController extends Controller
                 ]);
             }
             fclose($out);
-        }, 'rnr_leads_'.date('Y-m-d').'.csv');
+        }, 'rnr_leads_'.now()->format('Y-m-d').'.csv');
     }
 }

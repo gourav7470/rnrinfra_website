@@ -2,7 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\CareerJob;
 use App\Models\City;
+use App\Models\Inquiry;
+use App\Models\JobApplication;
 use App\Models\Property;
 use App\Models\SiteSetting;
 use App\Models\User;
@@ -10,6 +13,7 @@ use App\Support\PortalCache;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class PreloaderAndPerformanceTest extends TestCase
@@ -329,5 +333,140 @@ class PreloaderAndPerformanceTest extends TestCase
             ->assertStatus(200)
             ->assertSee('id="selectAllAmenities"', false)
             ->assertSee('rnr-amenity-checkbox', false);
+    }
+
+    public function test_ist_timezone_and_careers_job_application_workflow(): void
+    {
+        $this->assertSame('Asia/Kolkata', config('app.timezone'));
+
+        $admin = User::where('role', 'admin')->where('is_active', true)->firstOrFail();
+
+        Inquiry::create([
+            'name' => 'IST Check Lead',
+            'phone' => '9899001122',
+            'email' => 'ist@example.com',
+            'message' => 'Timezone check',
+            'status' => 'new',
+        ]);
+
+        $this->actingAs($admin)->get(route('admin.inquiries.index'))
+            ->assertStatus(200)
+            ->assertSee('IST Check Lead')
+            ->assertSee('IST');
+
+        // Admin creates a new job opening via Admin Careers UI & Controller
+        $this->actingAs($admin)->get(route('admin.jobs.index'))
+            ->assertStatus(200)
+            ->assertSee('Post New Job');
+        $this->actingAs($admin)->get(route('admin.jobs.create'))
+            ->assertStatus(200)
+            ->assertSee('Publish Job Opening');
+
+        $this->actingAs($admin)->post(route('admin.jobs.store'), [
+            'title' => 'Commercial Leasing Specialist',
+            'department' => 'Commercial Sales',
+            'location' => 'Gurugram',
+            'employment_type' => 'Full-Time',
+            'experience_required' => '2-4 Years',
+            'salary_display' => 'Fixed + Incentives',
+            'summary' => 'Drive commercial retail and office leasing mandates.',
+            'description' => "Manage client site visits.\nCoordinate developer proposals.",
+            'sort_order' => 1,
+            'is_active' => '1',
+        ])->assertRedirect(route('admin.jobs.index'));
+
+        $job = CareerJob::where('title', 'Commercial Leasing Specialist')->firstOrFail();
+
+        $this->actingAs($admin)->get(route('admin.jobs.edit', $job))
+            ->assertStatus(200)
+            ->assertSee('Commercial Leasing Specialist');
+
+        // Public Careers page renders job card and dropdown option
+        $this->get(route('page.careers'))
+            ->assertStatus(200)
+            ->assertSee('Commercial Leasing Specialist - Commercial Sales')
+            ->assertSee('id="jobApplicationForm"', false)
+            ->assertSee('name="career_job_id"', false);
+
+        // Candidate submits application with resume upload
+        Storage::fake('local');
+        $resume = UploadedFile::fake()->create('candidate_cv.pdf', 120, 'application/pdf');
+
+        $this->post(route('careers.apply'), [
+            'full_name' => 'Aman Verma',
+            'email' => 'aman.verma@example.com',
+            'phone' => '9876501234',
+            'career_job_id' => $job->id,
+            'experience' => '3-5 years',
+            'current_company' => 'ABC Realty',
+            'resume' => $resume,
+            'cover_letter' => 'Excited to join RNR Infra advisory desk.',
+        ])->assertRedirect(route('page.careers') . '#jobApplicationForm');
+
+        $application = JobApplication::where('email', 'aman.verma@example.com')->firstOrFail();
+        $this->assertSame('Commercial Leasing Specialist - Commercial Sales', $application->position_title);
+        $this->assertSame('candidate_cv.pdf', $application->resume_original_name);
+        $this->assertTrue(Storage::disk('local')->exists($application->resume_path));
+
+        // Admin views Job Applications CRM, updates stage, downloads resume, exports CSV, toggles job
+        $this->actingAs($admin)->get(route('admin.job-applications.index'))
+            ->assertStatus(200)
+            ->assertSee('Aman Verma')
+            ->assertSee('IST')
+            ->assertSee('ABC Realty');
+
+        $this->actingAs($admin)->patch(route('admin.job-applications.status', $application), [
+            'status' => 'shortlisted',
+            'admin_notes' => 'Schedule interview tomorrow 11 AM IST',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame('shortlisted', $application->fresh()->status);
+
+        $this->actingAs($admin)->get(route('admin.job-applications.resume', $application))
+            ->assertStatus(200);
+
+        $this->actingAs($admin)->get(route('admin.job-applications.export'))
+            ->assertStatus(200);
+
+        // Closed jobs are hidden from active Careers page
+        $this->actingAs($admin)->post(route('admin.jobs.toggle-active', $job))
+            ->assertSessionHasNoErrors();
+        $this->assertFalse((bool) $job->fresh()->is_active);
+        $this->get(route('page.careers'))
+            ->assertStatus(200)
+            ->assertDontSee('Commercial Leasing Specialist - Commercial Sales');
+
+        // Staff permission enforcement for 'careers'
+        $noCareerStaff = User::create([
+            'name' => 'No Career Staff',
+            'email' => 'nocareer_' . uniqid() . '@rnrinfra.in',
+            'password' => Hash::make('Secret@123'),
+            'role' => User::ROLE_STAFF,
+            'permissions' => ['inquiries'],
+            'is_active' => true,
+        ]);
+        $this->actingAs($noCareerStaff)->get(route('admin.jobs.index'))->assertStatus(403);
+        $this->actingAs($noCareerStaff)->get(route('admin.job-applications.index'))->assertStatus(403);
+
+        $careerStaff = User::create([
+            'name' => 'HR Career Staff',
+            'email' => 'hrcareer_' . uniqid() . '@rnrinfra.in',
+            'password' => Hash::make('Secret@123'),
+            'role' => User::ROLE_STAFF,
+            'permissions' => ['careers'],
+            'is_active' => true,
+        ]);
+        $this->actingAs($careerStaff)->get(route('admin.jobs.index'))->assertStatus(200);
+        $this->actingAs($careerStaff)->get(route('admin.job-applications.index'))->assertStatus(200);
+        $this->actingAs($careerStaff)->delete(route('admin.job-applications.destroy', $application))->assertStatus(403);
+
+        // Admin delete cleans up stored resume file
+        $storedPath = $application->resume_path;
+        $this->actingAs($admin)->delete(route('admin.job-applications.destroy', $application))
+            ->assertSessionHasNoErrors();
+        $this->assertFalse(Storage::disk('local')->exists($storedPath));
+
+        $this->actingAs($admin)->delete(route('admin.jobs.destroy', $job))
+            ->assertRedirect(route('admin.jobs.index'));
     }
 }

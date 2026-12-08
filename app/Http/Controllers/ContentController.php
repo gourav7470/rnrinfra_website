@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CareerJob;
+use App\Models\JobApplication;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\Property;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class ContentController extends Controller
 {
@@ -20,6 +23,58 @@ class ContentController extends Controller
             ->get();
 
         return view('pages.show', compact('page', 'featuredProperties'));
+    }
+
+    public function careers()
+    {
+        $page = Page::where('slug', 'careers')->where('is_published', true)->first();
+        $jobs = CareerJob::query()
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderByDesc('id')
+            ->get();
+
+        return view('pages.careers', compact('page', 'jobs'));
+    }
+
+    public function applyCareer(Request $request)
+    {
+        $validated = $request->validate([
+            'full_name' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'email', 'max:150'],
+            'phone' => ['required', 'string', 'max:40'],
+            'career_job_id' => ['required', 'exists:career_jobs,id'],
+            'experience' => ['required', 'string', 'max:80'],
+            'current_company' => ['nullable', 'string', 'max:150'],
+            'resume' => ['required', 'file', 'mimes:pdf,doc,docx', 'max:5120'],
+            'cover_letter' => ['nullable', 'string', 'max:3000'],
+        ], [
+            'career_job_id.required' => 'Please select a position applied for.',
+            'resume.required' => 'Please upload your resume (PDF, DOC, or DOCX up to 5MB).',
+            'resume.mimes' => 'Accepted resume formats are PDF, DOC, and DOCX.',
+            'resume.max' => 'Resume size must not exceed 5MB.',
+        ]);
+
+        $job = CareerJob::findOrFail($validated['career_job_id']);
+        $file = $request->file('resume');
+        $storedPath = Storage::disk('local')->putFile('resumes', $file);
+
+        JobApplication::create([
+            'career_job_id' => $job->id,
+            'position_title' => $job->display_label,
+            'full_name' => $validated['full_name'],
+            'email' => $validated['email'],
+            'phone' => $validated['phone'],
+            'experience' => $validated['experience'],
+            'current_company' => $validated['current_company'] ?? null,
+            'resume_path' => $storedPath,
+            'resume_original_name' => $file->getClientOriginalName(),
+            'cover_letter' => $validated['cover_letter'] ?? null,
+            'status' => 'new',
+        ]);
+
+        return redirect(route('page.careers') . '#jobApplicationForm')
+            ->with('career_success', "Thank you, {$validated['full_name']}! Your application for \"{$job->display_label}\" has been received. Our HR desk will reach out shortly.");
     }
 
     public function blogIndex(Request $request)

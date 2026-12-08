@@ -84,6 +84,15 @@
         <span class="text-2xl">📞</span>
     </a>
     @endif
+    @if($authUser?->hasPermission('careers'))
+    <a href="{{ route('admin.job-applications.index') }}" class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm hover:border-cyan-400 hover:-translate-y-1 transition flex items-center justify-between">
+        <div>
+            <div class="text-xs text-cyan-700 font-bold uppercase">Careers &amp; Hiring ({{ $stats['career_jobs_active'] }} Jobs)</div>
+            <div class="text-lg font-extrabold text-[#0d1b2a] mt-0.5">Job Applications ({{ $stats['job_applications_new'] }} New)</div>
+        </div>
+        <span class="text-2xl">💼</span>
+    </a>
+    @endif
     @if($authUser?->hasPermission('staff'))
     <a href="{{ route('admin.staff.index') }}" class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm hover:border-cyan-400 hover:-translate-y-1 transition flex items-center justify-between">
         <div>
@@ -130,7 +139,7 @@
                                 {{ str_replace('_', ' ', $inq->status) }}
                             </span>
                         </td>
-                        <td class="px-4 py-3.5 text-right text-slate-400 text-xs">{{ $inq->created_at?->diffForHumans() }}</td>
+                        <td class="px-4 py-3.5 text-right text-slate-400 text-xs">{{ $inq->created_at?->timezone(config('app.timezone', 'Asia/Kolkata'))->format('d M, h:i A') }} IST</td>
                     </tr>
                     @empty
                     <tr><td colspan="4" class="px-4 py-8 text-center text-slate-400">No inquiries yet.</td></tr>

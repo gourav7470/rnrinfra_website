@@ -38,6 +38,19 @@
 @endif
 @endif
 
+@if($authUser?->hasPermission('careers'))
+<div class="pt-3 pb-1 px-3 text-xs font-bold uppercase tracking-widest text-slate-500">Careers &amp; Hiring</div>
+<a href="{{ route('admin.jobs.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('admin.jobs.*') ? 'bg-cyan-500 text-[#09121d] font-bold' : 'hover:bg-white/5 hover:text-white' }}">
+    <span>💼</span><span>Career Jobs</span>
+</a>
+<a href="{{ route('admin.job-applications.index') }}" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('admin.job-applications.*') ? 'bg-cyan-500 text-[#09121d] font-bold' : 'hover:bg-white/5 hover:text-white' }}">
+    <span class="flex items-center gap-3"><span>📄</span><span>Job Applications</span></span>
+    @if(($newJobAppsCount ?? 0) > 0)
+        <span class="text-xs font-bold bg-amber-500 text-white px-2 py-0.5 rounded-full">{{ $newJobAppsCount }}</span>
+    @endif
+</a>
+@endif
+
 @if($authUser?->hasAnyPermission(['posts', 'pages', 'settings']))
 <div class="pt-3 pb-1 px-3 text-xs font-bold uppercase tracking-widest text-slate-500">Content &amp; Settings</div>
 @if($authUser->hasPermission('posts'))
