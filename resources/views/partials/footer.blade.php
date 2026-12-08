@@ -12,7 +12,7 @@
     <div class="relative z-10 max-w-7xl mx-auto px-4 pt-14 pb-10">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
 
-            <!-- Column 1: Brand & Both Addresses -->
+            <!-- Column 1: Brand & Address -->
             <div>
                 <a href="{{ route('home') }}" class="inline-block mb-4 hover:scale-105 transition">
                     <img src="{{ asset($siteSettings['logo_white'] ?? 'uploads/brand/newlogo_white.png') }}" alt="RNR Infra" class="h-12 w-auto" loading="lazy" decoding="async">
@@ -33,19 +33,6 @@
                             </a>
                         </div>
                     </li>
-                    @if(!empty($siteSettings['branch_address']))
-                    <li class="flex items-start gap-3">
-                        <span class="w-9 h-9 rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 flex items-center justify-center shrink-0 mt-0.5">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
-                        </span>
-                        <div>
-                            <span class="block text-xs uppercase tracking-wider text-amber-400 font-bold">Branch Office</span>
-                            <a href="https://maps.google.com/?q={{ urlencode($siteSettings['branch_address']) }}" target="_blank" class="text-slate-100 hover:text-cyan-400 transition">
-                                {{ $siteSettings['branch_address'] }}
-                            </a>
-                        </div>
-                    </li>
-                    @endif
                     <li class="flex items-start gap-3">
                         <span class="w-9 h-9 rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 flex items-center justify-center shrink-0 mt-0.5">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>

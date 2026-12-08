@@ -468,5 +468,16 @@ class PreloaderAndPerformanceTest extends TestCase
 
         $this->actingAs($admin)->delete(route('admin.jobs.destroy', $job))
             ->assertRedirect(route('admin.jobs.index'));
+
+        // Verify Branch Office [A-75, Sector 4, NOIDA] is completely removed from public and admin pages
+        foreach (['/', '/contact-us', '/careers'] as $url) {
+            $this->get($url)->assertStatus(200)
+                ->assertDontSee('A-75, Sector 4, NOIDA')
+                ->assertDontSee('Branch Office');
+        }
+        $this->actingAs($admin)->get(route('admin.settings.index'))
+            ->assertStatus(200)
+            ->assertDontSee('A-75, Sector 4, NOIDA')
+            ->assertDontSee('branch_address');
     }
 }

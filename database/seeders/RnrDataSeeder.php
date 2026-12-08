@@ -46,7 +46,6 @@ class RnrDataSeeder extends Seeder
             ['key' => 'secondary_phone', 'value' => '+91 8448692004', 'group' => 'contact', 'label' => 'Secondary Advisory Line'],
             ['key' => 'email', 'value' => 'info@rnrinfra.in', 'group' => 'contact', 'label' => 'Official Email Address'],
             ['key' => 'corporate_address', 'value' => 'C-12/6, Cotton Jersey, Sector 85, NOIDA', 'group' => 'contact', 'label' => 'Corporate Office Address'],
-            ['key' => 'branch_address', 'value' => 'A-75, Sector 4, NOIDA', 'group' => 'contact', 'label' => 'Branch Office Address'],
             ['key' => 'office_hours', 'value' => 'Mon – Sun | 9:30 AM – 7:30 PM (IST)', 'group' => 'contact', 'label' => 'Working Hours'],
             ['key' => 'facebook_url', 'value' => 'https://www.facebook.com/profile.php?id=61566943404687&mibextid=LQQJ4d', 'group' => 'social', 'label' => 'Facebook URL'],
             ['key' => 'instagram_url', 'value' => 'https://www.instagram.com/rnr.infra/', 'group' => 'social', 'label' => 'Instagram URL'],
@@ -57,6 +56,7 @@ class RnrDataSeeder extends Seeder
         foreach ($settings as $s) {
             SiteSetting::updateOrCreate(['key' => $s['key']], $s);
         }
+        SiteSetting::where('key', 'branch_address')->delete();
         SiteSetting::flushCache();
 
         $jsonPath = database_path('seeders/data/seed_bundle.json');

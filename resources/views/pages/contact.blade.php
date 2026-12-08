@@ -7,7 +7,6 @@
     $waNumber = preg_replace('/\D+/', '', $siteSettings['whatsapp_number'] ?? '917011830509');
     $callPhone = $siteSettings['calling_phone'] ?? '+91 7011830509';
     $corpAddr = $siteSettings['corporate_address'] ?? 'C-12/6, Cotton Jersey, Sector 85, NOIDA';
-    $branchAddr = $siteSettings['branch_address'] ?? 'A-75, Sector 4, NOIDA';
     $email = $siteSettings['email'] ?? 'info@rnrinfra.in';
 @endphp
 
@@ -32,10 +31,7 @@
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
             </div>
             <h3 class="font-bold text-rnr-dark mb-1">Corporate Office</h3>
-            <p class="text-xs font-semibold text-slate-700 leading-relaxed mb-1">{{ $corpAddr }}</p>
-            @if($branchAddr)
-                <p class="text-[11px] text-slate-500 mb-4 flex-1">Branch: {{ $branchAddr }}</p>
-            @endif
+            <p class="text-xs font-semibold text-slate-700 leading-relaxed mb-4 flex-1">{{ $corpAddr }}</p>
             <a href="https://maps.google.com/?q={{ urlencode($corpAddr) }}" target="_blank" class="text-xs font-bold text-rnr-teal hover:underline">Get Directions &rarr;</a>
         </div>
 
@@ -190,7 +186,7 @@
         <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between flex-wrap gap-2">
             <div>
                 <h3 class="font-bold text-rnr-dark">Visit RNR Infra Headquarters</h3>
-                <p class="text-xs text-slate-500">{{ $corpAddr }} (Branch: {{ $branchAddr }})</p>
+                <p class="text-xs text-slate-500">{{ $corpAddr }}</p>
             </div>
             <a href="https://maps.google.com/?q={{ urlencode($corpAddr) }}" target="_blank" class="text-xs font-bold text-rnr-teal hover:underline">Open in Google Maps &rarr;</a>
         </div>
