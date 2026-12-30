@@ -81,7 +81,7 @@
                 </div>
             </div>
 
-            <!-- Column 2: Useful Links -->
+            <!-- Column 2: Useful Links (Zero duplication with bottom legal bar) -->
             <div>
                 <h3 class="text-white font-bold text-xl pb-3 mb-5 relative">
                     Useful Links
@@ -93,8 +93,9 @@
                     <li><a href="{{ route('page.diligence') }}" class="hover:text-cyan-400 hover:translate-x-1 inline-flex items-center gap-2 transition"><span class="text-amber-400">&rsaquo;</span> Due Diligence Process</a></li>
                     <li><a href="{{ route('page.knowledge') }}" class="hover:text-cyan-400 hover:translate-x-1 inline-flex items-center gap-2 transition"><span class="text-amber-400">&rsaquo;</span> Knowledge Centre</a></li>
                     <li><a href="{{ route('page.why-cre') }}" class="hover:text-cyan-400 hover:translate-x-1 inline-flex items-center gap-2 transition"><span class="text-amber-400">&rsaquo;</span> Why Commercial Real Estate</a></li>
-                    <li><a href="{{ route('page.careers') }}" class="hover:text-cyan-400 hover:translate-x-1 inline-flex items-center gap-2 transition"><span class="text-amber-400">&rsaquo;</span> Careers</a></li>
                     <li><a href="{{ route('blog.index') }}" class="hover:text-cyan-400 hover:translate-x-1 inline-flex items-center gap-2 transition"><span class="text-amber-400">&rsaquo;</span> Blog &amp; Market Insights</a></li>
+                    <li><a href="{{ route('page.careers') }}" class="hover:text-cyan-400 hover:translate-x-1 inline-flex items-center gap-2 transition"><span class="text-amber-400">&rsaquo;</span> Careers</a></li>
+                    <li><a href="{{ route('member.properties.create') }}" class="hover:text-cyan-400 hover:translate-x-1 inline-flex items-center gap-2 transition"><span class="text-amber-400">&rsaquo;</span> Post Property FREE</a></li>
                     <li><a href="{{ route('contact') }}" class="hover:text-cyan-400 hover:translate-x-1 inline-flex items-center gap-2 transition"><span class="text-amber-400">&rsaquo;</span> Contact Us</a></li>
                 </ul>
             </div>
@@ -106,14 +107,15 @@
                     <span class="absolute left-0 bottom-0 w-12 h-[3px] rounded rnr-glow-divider"></span>
                 </h3>
                 <ul class="space-y-3 text-base">
-                    <li><a href="{{ route('properties.index', ['category' => 'commercial', 'city' => 'noida']) }}" class="hover:text-cyan-400 hover:translate-x-1 inline-flex items-center gap-2 transition"><span class="text-amber-400">&rsaquo;</span> Commercial in Noida</a></li>
-                    <li><a href="{{ route('properties.index', ['category' => 'commercial', 'city' => 'gurugram']) }}" class="hover:text-cyan-400 hover:translate-x-1 inline-flex items-center gap-2 transition"><span class="text-amber-400">&rsaquo;</span> Commercial in Gurugram</a></li>
-                    <li><a href="{{ route('properties.index', ['category' => 'residential', 'city' => 'noida']) }}" class="hover:text-cyan-400 hover:translate-x-1 inline-flex items-center gap-2 transition"><span class="text-amber-400">&rsaquo;</span> Residential in Noida</a></li>
-                    <li><a href="{{ route('properties.index', ['category' => 'residential', 'city' => 'gurugram']) }}" class="hover:text-cyan-400 hover:translate-x-1 inline-flex items-center gap-2 transition"><span class="text-amber-400">&rsaquo;</span> Residential in Gurugram</a></li>
-                    <li><a href="{{ route('properties.studio') }}" class="hover:text-cyan-400 hover:translate-x-1 inline-flex items-center gap-2 transition"><span class="text-amber-400">&rsaquo;</span> Studio Apartments</a></li>
+                    <li><a href="{{ route('properties.buy') }}" class="hover:text-cyan-400 hover:translate-x-1 inline-flex items-center gap-2 transition"><span class="text-amber-400">&rsaquo;</span> Buy Properties</a></li>
+                    <li><a href="{{ route('properties.rent') }}" class="hover:text-cyan-400 hover:translate-x-1 inline-flex items-center gap-2 transition"><span class="text-amber-400">&rsaquo;</span> Properties on Rent</a></li>
+                    <li><a href="{{ route('properties.pg') }}" class="hover:text-cyan-400 hover:translate-x-1 inline-flex items-center gap-2 transition"><span class="text-amber-400">&rsaquo;</span> PG &amp; Co-living</a></li>
+                    <li><a href="{{ route('properties.commercial') }}" class="hover:text-cyan-400 hover:translate-x-1 inline-flex items-center gap-2 transition"><span class="text-amber-400">&rsaquo;</span> Commercial Projects</a></li>
+                    <li><a href="{{ route('properties.residential') }}" class="hover:text-cyan-400 hover:translate-x-1 inline-flex items-center gap-2 transition"><span class="text-amber-400">&rsaquo;</span> Residential Homes</a></li>
+                    <li><a href="{{ route('properties.city', 'noida') }}" class="hover:text-cyan-400 hover:translate-x-1 inline-flex items-center gap-2 transition"><span class="text-amber-400">&rsaquo;</span> Properties in Noida</a></li>
+                    <li><a href="{{ route('properties.city', 'gurugram') }}" class="hover:text-cyan-400 hover:translate-x-1 inline-flex items-center gap-2 transition"><span class="text-amber-400">&rsaquo;</span> Properties in Gurugram</a></li>
                     <li><a href="{{ route('properties.city', 'mumbai') }}" class="hover:text-cyan-400 hover:translate-x-1 inline-flex items-center gap-2 transition"><span class="text-amber-400">&rsaquo;</span> Properties in Mumbai</a></li>
-                    <li><a href="{{ route('properties.city', 'pune') }}" class="hover:text-cyan-400 hover:translate-x-1 inline-flex items-center gap-2 transition"><span class="text-amber-400">&rsaquo;</span> Properties in Pune</a></li>
-                    <li><a href="{{ route('properties.city', 'goa') }}" class="hover:text-cyan-400 hover:translate-x-1 inline-flex items-center gap-2 transition"><span class="text-amber-400">&rsaquo;</span> Properties in Goa</a></li>
+                    <li><a href="{{ route('properties.city', 'goa') }}" class="hover:text-cyan-400 hover:translate-x-1 inline-flex items-center gap-2 transition"><span class="text-amber-400">&rsaquo;</span> Properties in Pune &amp; Goa</a></li>
                 </ul>
             </div>
 
@@ -128,6 +130,9 @@
                         Get priority pre-launch price sheets, updates &amp; commercial ROI benchmarks directly.
                     </p>
                     <form id="footerSubscribeForm" class="space-y-3">
+                        <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;opacity:0;">
+                            <label>Website <input type="text" id="footerSubHp" value="" tabindex="-1" autocomplete="off"></label>
+                        </div>
                         <input type="email" id="footerSubEmail" required placeholder="Enter email address *"
                                class="w-full px-3.5 py-2.5 rounded-lg bg-rnr-navy border border-white/15 text-white text-[15px] placeholder:text-slate-400 focus:border-cyan-400 outline-none transition">
                         <input type="tel" id="footerSubPhone" placeholder="WhatsApp / Mobile (Optional)"
@@ -144,11 +149,13 @@
 
     <div class="relative z-10 border-t border-white/10 bg-black/25">
         <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-slate-300">
-            <p>&copy; {{ date('Y') }} <strong class="text-white">{{ $siteSettings['site_name'] ?? 'RNR Infra' }}</strong>. All Rights Reserved. | Built with Laravel &amp; MySQL</p>
-            <div class="flex items-center gap-4">
-                <a href="{{ route('page.diligence') }}" class="hover:text-cyan-400 transition">Due Diligence</a>
-                <a href="{{ route('contact') }}" class="hover:text-cyan-400 transition">Support</a>
-                <a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;" class="px-3.5 py-1.5 rounded-full bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 font-semibold hover:bg-cyan-500 hover:text-rnr-navy transition">&uarr; Top</a>
+            <p>&copy; {{ date('Y') }} <strong class="text-white">{{ $siteSettings['site_name'] ?? 'RNR Infra' }}</strong>. All Rights Reserved. | Built by <a href="{{ $siteSettings['developer_url'] ?? 'https://rnrsoftware.com/' }}" target="_blank" rel="noopener noreferrer" class="font-bold text-cyan-400 hover:underline transition">RNRSOFTWARE</a></p>
+            <div class="flex flex-wrap items-center justify-center gap-4">
+                <a href="{{ route('page.privacy') }}" class="hover:text-cyan-400 transition">Privacy Policy</a>
+                <a href="{{ route('page.terms') }}" class="hover:text-cyan-400 transition">Terms &amp; Conditions</a>
+                @if(\App\Support\Analytics::settings()['enabled'] ?? false)
+                    <button type="button" id="rnr-privacy-settings" class="hover:text-cyan-400 transition">Privacy Choices</button>
+                @endif
             </div>
         </div>
     </div>
@@ -168,13 +175,17 @@ document.getElementById('footerSubscribeForm')?.addEventListener('submit', async
                 'Accept': 'application/json',
                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
             },
-            body: JSON.stringify({ email, phone })
+            body: JSON.stringify({ email, phone, _hp_website: document.getElementById('footerSubHp')?.value || '' })
         });
         const data = await res.json();
-        if (data.ok) {
+        if (res.ok && data.ok) {
             box.innerHTML = `<strong>&#10003; ${data.message}</strong><br><a href="${data.whatsapp_url}" target="_blank" class="underline font-bold text-white inline-block mt-1">Get Brochure on WhatsApp &rarr;</a>`;
             box.classList.remove('hidden');
             this.reset();
+        } else {
+            const firstErr = data.errors ? Object.values(data.errors).flat()[0] : (data.message || 'Please enter a valid email and phone.');
+            box.textContent = firstErr;
+            box.classList.remove('hidden');
         }
     } catch (err) {
         box.textContent = 'Subscription saved. Thank you!';

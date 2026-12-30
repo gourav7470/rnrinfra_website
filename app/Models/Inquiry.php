@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Inquiry extends Model
 {
     protected $fillable = [
+        'submission_key', 'sector', 'assigned_user_id',
         'property_id',
         'name',
         'phone',
@@ -24,5 +25,10 @@ class Inquiry extends Model
     public function property(): BelongsTo
     {
         return $this->belongsTo(Property::class);
+    }
+
+    public function assignee(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assigned_user_id');
     }
 }

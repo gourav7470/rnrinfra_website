@@ -104,7 +104,9 @@ class PortalCache
                 COUNT(*) as total_count,
                 SUM(CASE WHEN category = 'commercial' THEN 1 ELSE 0 END) as commercial_count,
                 SUM(CASE WHEN category = 'residential' THEN 1 ELSE 0 END) as residential_count,
-                SUM(CASE WHEN is_studio = 1 OR category = 'studio' THEN 1 ELSE 0 END) as studio_count
+                SUM(CASE WHEN is_studio = 1 OR category = 'studio' THEN 1 ELSE 0 END) as studio_count,
+                SUM(CASE WHEN listing_status IN ('for_rent', 'for_lease') THEN 1 ELSE 0 END) as rent_count,
+                SUM(CASE WHEN listing_status = 'pg' OR category = 'pg' THEN 1 ELSE 0 END) as pg_count
             ")
             ->first();
 
@@ -129,6 +131,8 @@ class PortalCache
             'commercialCount' => (int) ($counts->commercial_count ?? 0),
             'residentialCount' => (int) ($counts->residential_count ?? 0),
             'studioCount' => (int) ($counts->studio_count ?? 0),
+            'rentCount' => (int) ($counts->rent_count ?? 0),
+            'pgCount' => (int) ($counts->pg_count ?? 0),
             'totalCount' => (int) ($counts->total_count ?? 0),
             'builders' => $builders,
             'latestPosts' => $latestPosts,

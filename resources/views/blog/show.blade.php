@@ -45,7 +45,7 @@
                 <div class="space-y-4">
                     @foreach($recentPosts as $rp)
                     <a href="{{ route('blog.show', $rp->slug) }}" class="flex gap-3 items-center group">
-                        <img src="{{ asset($rp->featured_image ?: 'uploads/blog/blog-01.jpg') }}" class="w-16 h-14 object-cover rounded-lg shrink-0" alt="" loading="lazy" decoding="async">
+                        <img src="{{ asset($rp->featured_image ?: 'uploads/blog/blog-01.webp') }}" class="w-16 h-14 object-cover rounded-lg shrink-0" alt="" loading="lazy" decoding="async">
                         <div class="min-w-0">
                             <div class="text-xs font-bold text-rnr-dark group-hover:text-rnr-teal line-clamp-2 transition">{{ $rp->title }}</div>
                             <div class="text-[10px] text-slate-400 mt-0.5">{{ $rp->published_at?->format('M d, Y') }}</div>

@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    @if(config('analytics.search_console_verification'))<meta name="google-site-verification" content="{{ config('analytics.search_console_verification') }}">@endif
     <title>@yield('title', ($siteSettings['site_name'] ?? 'RNR Infra') . ' — Verified Commercial & Luxury Real Estate')</title>
     <meta name="description" content="@yield('meta_description', $siteSettings['tagline'] ?? 'Trusted RERA-verified Commercial, Residential & Studio real estate investments across Noida, Gurugram, Mumbai, Pune & Goa.')">
     <link rel="icon" type="image/png" sizes="180x180" href="{{ asset('uploads/brand/favicon.png') }}">
@@ -170,18 +171,35 @@
         /* Responsive Header, Topbar & Mega dropdown animations */
         .rnr-nav-dropdown { opacity: 0; visibility: hidden; transform: translateY(10px); transition: all 0.22s ease; }
         .rnr-nav-group:hover .rnr-nav-dropdown { opacity: 1; visibility: visible; transform: translateY(0); }
+        #desktopMainNav { gap: 3px; }
         #desktopMainNav > a,
-        #desktopMainNav > .rnr-nav-group > a { font-size: 15.5px; padding-left: 0.65rem; padding-right: 0.65rem; white-space: nowrap; }
+        #desktopMainNav > .rnr-nav-group > a { font-size: 14.5px; font-weight: 600; padding: 0.45rem 0.42rem; white-space: nowrap; }
         @media (min-width: 1220px) {
+            #desktopMainNav { gap: 5px; }
             #desktopMainNav > a,
-            #desktopMainNav > .rnr-nav-group > a { font-size: 17.5px; padding-left: 0.875rem; padding-right: 0.875rem; }
+            #desktopMainNav > .rnr-nav-group > a { font-size: 16px; padding: 0.5rem 0.58rem; }
         }
-        .rnr-nav-dropdown a { font-size: 15.5px; }
-        #rnrHeaderInner { height: 64px; }
-        @media (min-width: 640px) { #rnrHeaderInner { height: 82px; } }
-        .rnr-top-office { max-width: 16.5rem; }
-        @media (min-width: 1024px) { .rnr-top-office { max-width: 28rem; } }
-        @media (max-width: 380px) { #rnrBrandLogo { max-width: 108px; } }
+        @media (min-width: 1400px) {
+            #desktopMainNav { gap: 7px; }
+            #desktopMainNav > a,
+            #desktopMainNav > .rnr-nav-group > a { font-size: 17.5px; padding: 0.52rem 0.72rem; }
+        }
+        .rnr-nav-brand { margin-right: 0.5rem; }
+        @media (min-width: 1024px) {
+            .rnr-nav-brand { padding-right: 1.35rem; margin-right: 1.15rem; border-right: 1px solid rgba(255,255,255,0.14); }
+        }
+        @media (min-width: 1280px) {
+            .rnr-nav-brand { padding-right: 1.75rem; margin-right: 1.45rem; }
+        }
+        .rnr-nav-dropdown a { font-size: 15px; }
+        #rnrHeaderInner { height: 64px; max-width: 1400px; }
+        @media (min-width: 640px) { #rnrHeaderInner { height: 80px; } }
+        @media (max-width: 380px) { #rnrBrandLogo { max-width: 92px; } }
+        .rnr-free-badge { background: #fbbf24; color: #09121d; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 9999px; letter-spacing: 0.04em; line-height: 1.3; }
+        .rnr-list-cta { background: rgba(255,255,255,0.12); border: 1.5px solid #fbbf24; color: #ffffff; }
+        .rnr-list-cta:hover { background: rgba(251,191,36,0.22); border-color: #fde68a; }
+        .rnr-nav-auth-group { display: none; }
+        @media (min-width: 768px) { .rnr-nav-auth-group { display: inline-flex; } }
 
         /* CMS static page typography fallback (+2px readability) */
         .rnr-prose, .prose { overflow-wrap: anywhere; }
@@ -267,86 +285,95 @@
     $telHref = 'tel:' . preg_replace('/\s+/', '', $callPhone);
 @endphp
 
-<!-- TOP MICRO UTILITY BAR -->
-<div class="bg-rnr-navy text-slate-300 border-b border-white/10 hidden md:block relative z-[60]" style="font-size: 14.5px;">
-    <div class="max-w-7xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-4 min-w-0">
-            <span class="rnr-top-office text-slate-300 truncate block">
-                <strong class="text-amber-400">Office:</strong> {{ $siteSettings['corporate_address'] ?? 'C-12/6, Cotton Jersey, Sector 85, NOIDA' }}
-            </span>
-        </div>
-        <div class="flex items-center gap-3 shrink-0">
-            <a href="{{ $telHref }}" class="hover:text-cyan-400 transition font-medium flex items-center gap-1.5">
-                <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                {{ $callPhone }}
-            </a>
-            <a href="mailto:{{ $siteSettings['email'] ?? 'info@rnrinfra.in' }}" class="hover:text-cyan-400 transition">
-                {{ $siteSettings['email'] ?? 'info@rnrinfra.in' }}
+<!-- STICKY GLASS-NAVY NAVBAR (Top utility bar & portal login dropdowns removed per request) -->
+<header class="sticky top-0 z-50 bg-rnr-dark/95 backdrop-blur-md border-b border-white/10 shadow-lg">
+    <div id="rnrHeaderInner" class="mx-auto px-3 sm:px-5 flex items-center justify-between gap-2">
+        <!-- Left Group: Logo + Separated Nav Links -->
+        <div class="flex items-center min-w-0">
+            <a href="{{ route('home') }}" class="rnr-nav-brand flex items-center shrink-0 group">
+                <img id="rnrBrandLogo" src="{{ asset($siteSettings['logo_white'] ?? 'uploads/brand/newlogo_white.png') }}"
+                     alt="{{ $siteSettings['site_name'] ?? 'RNR Infra' }}"
+                     fetchpriority="high"
+                     decoding="async"
+                     class="h-9 sm:h-10 w-auto max-w-[120px] sm:max-w-none object-contain transition-transform duration-300 group-hover:scale-105">
             </a>
 
-            <!-- Login Dropdown (Admin Login & Staff Login on click) -->
-            <div class="relative border-l border-white/15 pl-4" id="topLoginWrap">
-                <button type="button"
-                        id="topLoginBtn"
-                        aria-expanded="false"
-                        aria-haspopup="true"
-                        onclick="toggleTopLoginMenu(event)"
-                        class="text-slate-200 hover:text-cyan-400 font-semibold transition inline-flex items-center gap-1.5 py-0.5 cursor-pointer">
-                    <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
-                    <span>Login</span>
-                </button>
-                <div id="topLoginMenu" class="hidden absolute right-0 top-full mt-2.5 w-60 bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200 p-2.5 space-y-2 z-[70]">
-                    <a href="{{ route('admin.login', ['type' => 'admin']) }}"
-                       class="flex items-center gap-3 w-full px-3.5 py-2.5 rounded-xl bg-rnr-dark hover:bg-gradient-to-r hover:from-teal-700 hover:to-cyan-500 text-white font-bold text-sm shadow-sm transition">
-                        <span class="w-8 h-8 rounded-lg bg-white/10 text-cyan-300 flex items-center justify-center shrink-0">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                        </span>
-                        <span class="text-left leading-tight">
-                            <span class="block">Admin Login</span>
-                            <span class="block text-[11px] font-normal text-slate-300">Full Control Access</span>
-                        </span>
-                    </a>
-                    <a href="{{ route('admin.login', ['type' => 'staff']) }}"
-                       class="flex items-center gap-3 w-full px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-cyan-50 border border-slate-200 hover:border-cyan-300 text-rnr-dark font-bold text-sm transition">
-                        <span class="w-8 h-8 rounded-lg bg-cyan-500/15 text-rnr-teal flex items-center justify-center shrink-0">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                        </span>
-                        <span class="text-left leading-tight">
-                            <span class="block">Staff Login</span>
-                            <span class="block text-[11px] font-normal text-slate-500">Team Member Portal</span>
-                        </span>
-                    </a>
+            <!-- Desktop Mega Menu (Home, Commercial, Residential, Buy, Rent, PG, Projects, Careers) -->
+        <nav id="desktopMainNav" class="hidden lg:flex items-center gap-1 font-medium text-slate-200">
+            <a href="{{ route('home') }}" class="rounded-lg hover:text-cyan-400 hover:bg-white/5 transition whitespace-nowrap {{ request()->routeIs('home') ? 'text-cyan-400 font-bold' : '' }}">Home</a>
+
+            <a href="{{ route('properties.commercial') }}" class="rounded-lg hover:text-cyan-400 hover:bg-white/5 transition whitespace-nowrap {{ request()->routeIs('properties.commercial') ? 'text-cyan-400 font-bold' : '' }}">Commercial</a>
+
+            <a href="{{ route('properties.residential') }}" class="rounded-lg hover:text-cyan-400 hover:bg-white/5 transition whitespace-nowrap {{ request()->routeIs('properties.residential') ? 'text-cyan-400 font-bold' : '' }}">Residential</a>
+
+            <!-- Buy Dropdown -->
+            <div class="relative rnr-nav-group">
+                <a href="{{ route('properties.buy') }}" class="rounded-lg hover:text-cyan-400 hover:bg-white/5 transition inline-flex items-center gap-1 whitespace-nowrap {{ request()->routeIs('properties.buy') || request('purpose') === 'buy' ? 'text-cyan-400 font-bold' : '' }}">
+                    Buy
+                    <svg class="w-4 h-4 opacity-75 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+                </a>
+                <div class="rnr-nav-dropdown absolute left-0 top-full pt-2" style="width: min(500px, 92vw);">
+                    <div class="bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200 p-5 grid grid-cols-2 gap-5">
+                        <div>
+                            <div class="text-xs font-bold uppercase tracking-wider text-rnr-teal mb-2.5">Property Types to Buy</div>
+                            <ul class="space-y-1.5 text-sm">
+                                <li><a href="{{ route('properties.index', ['purpose' => 'buy', 'category' => 'residential']) }}" class="block py-1 hover:text-cyan-600 font-medium">Flats, Villas &amp; Homes</a></li>
+                                <li><a href="{{ route('properties.index', ['purpose' => 'buy', 'category' => 'commercial']) }}" class="block py-1 hover:text-cyan-600 font-medium">Commercial Shops &amp; Offices</a></li>
+                                <li><a href="{{ route('properties.index', ['purpose' => 'buy', 'category' => 'studio']) }}" class="block py-1 hover:text-cyan-600 font-medium">Studio Apartments</a></li>
+                                <li><a href="{{ route('properties.index', ['status' => 'ready_to_move']) }}" class="block py-1 hover:text-cyan-600">Ready to Move Projects</a></li>
+                                <li class="pt-1 border-t border-slate-100"><a href="{{ route('properties.buy') }}" class="font-bold text-rnr-dark hover:text-cyan-600">Explore All Buy &rarr;</a></li>
+                            </ul>
+                        </div>
+                        <div>
+                            <div class="text-xs font-bold uppercase tracking-wider text-amber-600 mb-2.5">Buy by City</div>
+                            <ul class="space-y-1.5 text-sm">
+                                @foreach($navCities as $c)
+                                    <li><a href="{{ route('properties.index', ['purpose' => 'buy', 'city' => $c->slug]) }}" class="block py-1 hover:text-cyan-600 transition">Buy in {{ $c->name }}</a></li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    </div>
                 </div>
             </div>
-        </div>
-    </div>
-</div>
 
-<!-- STICKY GLASS-NAVY NAVBAR (Housing / 99acres Hybrid) -->
-<header class="sticky top-0 z-50 bg-rnr-dark/95 backdrop-blur-md border-b border-white/10 shadow-lg">
-    <div id="rnrHeaderInner" class="max-w-7xl mx-auto px-3 sm:px-4 flex items-center justify-between gap-2 sm:gap-4">
-        <!-- Logo -->
-        <a href="{{ route('home') }}" class="flex items-center gap-2 sm:gap-3 shrink-0 group">
-            <img id="rnrBrandLogo" src="{{ asset($siteSettings['logo_white'] ?? 'uploads/brand/newlogo_white.png') }}"
-                 alt="{{ $siteSettings['site_name'] ?? 'RNR Infra' }}"
-                 fetchpriority="high"
-                 decoding="async"
-                 class="h-9 sm:h-11 w-auto max-w-[130px] sm:max-w-none object-contain transition-transform duration-300 group-hover:scale-105">
-        </a>
+            <!-- Rent Dropdown -->
+            <div class="relative rnr-nav-group">
+                <a href="{{ route('properties.rent') }}" class="rounded-lg hover:text-cyan-400 hover:bg-white/5 transition inline-flex items-center gap-1 whitespace-nowrap {{ request()->routeIs('properties.rent') || request('purpose') === 'rent' ? 'text-cyan-400 font-bold' : '' }}">
+                    Rent
+                    <svg class="w-4 h-4 opacity-75 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+                </a>
+                <div class="rnr-nav-dropdown absolute left-0 top-full pt-2" style="width: min(490px, 92vw);">
+                    <div class="bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200 p-5 grid grid-cols-2 gap-5">
+                        <div>
+                            <div class="text-xs font-bold uppercase tracking-wider text-rnr-teal mb-2.5">Properties on Rent</div>
+                            <ul class="space-y-1.5 text-sm">
+                                <li><a href="{{ route('properties.index', ['purpose' => 'rent', 'category' => 'residential']) }}" class="block py-1 hover:text-cyan-600 font-medium">Flats &amp; Houses for Rent</a></li>
+                                <li><a href="{{ route('properties.index', ['purpose' => 'rent', 'category' => 'commercial']) }}" class="block py-1 hover:text-cyan-600 font-medium">Offices &amp; Shops for Rent</a></li>
+                                <li><a href="{{ route('properties.index', ['purpose' => 'rent', 'category' => 'studio']) }}" class="block py-1 hover:text-cyan-600 font-medium">Studio Apartments for Rent</a></li>
+                                <li class="pt-1 border-t border-slate-100"><a href="{{ route('properties.rent') }}" class="font-bold text-rnr-dark hover:text-cyan-600">All Rental Properties &rarr;</a></li>
+                            </ul>
+                        </div>
+                        <div>
+                            <div class="text-xs font-bold uppercase tracking-wider text-amber-600 mb-2.5">Rent by City</div>
+                            <ul class="space-y-1.5 text-sm">
+                                @foreach($navCities as $c)
+                                    <li><a href="{{ route('properties.index', ['purpose' => 'rent', 'city' => $c->slug]) }}" class="block py-1 hover:text-cyan-600 transition">Rent in {{ $c->name }}</a></li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-        <!-- Desktop Mega Menu -->
-        <nav id="desktopMainNav" class="hidden lg:flex items-center gap-1 font-medium text-slate-200">
-            <a href="{{ route('home') }}" class="py-2 rounded-lg hover:text-cyan-400 hover:bg-white/5 transition whitespace-nowrap {{ request()->routeIs('home') ? 'text-cyan-400 font-semibold' : '' }}">
-                Home
-            </a>
+            <a href="{{ route('properties.pg') }}" class="rounded-lg hover:text-cyan-400 hover:bg-white/5 transition whitespace-nowrap {{ request()->routeIs('properties.pg') || request('purpose') === 'pg' ? 'text-cyan-400 font-bold' : '' }}">PG</a>
 
             <!-- Projects Mega Dropdown -->
             <div class="relative rnr-nav-group">
-                <a href="{{ route('properties.index') }}" class="py-2 rounded-lg hover:text-cyan-400 hover:bg-white/5 transition inline-flex items-center gap-1 whitespace-nowrap {{ request()->routeIs('properties.*') ? 'text-cyan-400 font-semibold' : '' }}">
+                <a href="{{ route('properties.index') }}" class="rounded-lg hover:text-cyan-400 hover:bg-white/5 transition inline-flex items-center gap-1 whitespace-nowrap {{ request()->routeIs('properties.index') && !request('purpose') ? 'text-cyan-400 font-bold' : '' }}">
                     Projects
                     <svg class="w-4 h-4 opacity-75 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
                 </a>
-                <div class="rnr-nav-dropdown absolute left-0 top-full pt-2" style="width: min(600px, 92vw);">
+                <div class="rnr-nav-dropdown absolute right-0 top-full pt-2" style="width: min(540px, 92vw);">
                     <div class="bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200 p-6 grid grid-cols-3 gap-5">
                         <div>
                             <div class="text-xs font-bold uppercase tracking-wider text-rnr-teal mb-2.5 flex items-center gap-1.5">
@@ -372,54 +399,54 @@
                         </div>
                         <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-100 flex flex-col justify-between">
                             <div>
-                                <div class="text-xs font-bold uppercase tracking-wider text-indigo-700 mb-2">Studio Suites &amp; More</div>
+                                <div class="text-xs font-bold uppercase tracking-wider text-indigo-700 mb-2">More Options</div>
                                 <ul class="space-y-1.5 text-sm">
                                     <li><a href="{{ route('properties.studio') }}" class="block py-1 hover:text-cyan-600 font-medium">Studio Apartments</a></li>
-                                    <li><a href="{{ route('properties.index', ['status' => 'ready_to_move']) }}" class="block py-1 hover:text-cyan-600">Ready to Move</a></li>
                                     <li><a href="{{ route('properties.index', ['status' => 'new_launch']) }}" class="block py-1 hover:text-cyan-600">New Launches</a></li>
                                     <li><a href="{{ route('properties.index') }}" class="block py-1 font-bold text-cyan-700">Explore All</a></li>
                                 </ul>
                             </div>
-                            <a href="https://wa.me/{{ $waNumber }}" target="_blank" class="mt-3 text-center text-xs font-bold bg-emerald-500 text-white py-2 px-3 rounded-lg hover:bg-emerald-600 transition">
-                                WhatsApp Advisory
+                            <a href="{{ route('member.properties.create') }}" style="background: #fbbf24; color: #09121d;" class="mt-3 text-center text-xs font-bold py-2 px-3 rounded-lg transition hover:opacity-90">
+                                Post Property FREE
                             </a>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Research Dropdown -->
-            <div class="relative rnr-nav-group">
-                <a href="{{ route('page.knowledge') }}" class="px-3.5 py-2 rounded-lg hover:text-cyan-400 hover:bg-white/5 transition inline-flex items-center gap-1">
-                    Research
-                    <svg class="w-4 h-4 opacity-75" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
-                </a>
-                <div class="rnr-nav-dropdown absolute left-0 top-full pt-2 w-64">
-                    <div class="bg-white text-slate-800 rounded-xl shadow-2xl border border-slate-200 p-2.5 space-y-1 text-sm">
-                        <a href="{{ route('page.diligence') }}" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-700 font-medium transition">Due Diligence Process</a>
-                        <a href="{{ route('page.knowledge') }}" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-700 font-medium transition">Knowledge Centre</a>
-                        <a href="{{ route('page.why-cre') }}" class="block px-3 py-2 rounded-lg hover:bg-cyan-50 hover:text-cyan-700 font-medium transition">Why Commercial Real Estate</a>
-                    </div>
-                </div>
-            </div>
-
-            <a href="{{ route('page.story') }}" class="px-3.5 py-2 rounded-lg hover:text-cyan-400 hover:bg-white/5 transition">Our Story</a>
-            <a href="{{ route('blog.index') }}" class="px-3.5 py-2 rounded-lg hover:text-cyan-400 hover:bg-white/5 transition {{ request()->routeIs('blog.*') ? 'text-cyan-400 font-semibold' : '' }}">Blog</a>
-            <a href="{{ route('page.careers') }}" class="px-3.5 py-2 rounded-lg hover:text-cyan-400 hover:bg-white/5 transition">Careers</a>
+            <a href="{{ route('page.careers') }}" class="rounded-lg hover:text-cyan-400 hover:bg-white/5 transition whitespace-nowrap {{ request()->routeIs('page.careers') ? 'text-cyan-400 font-bold' : '' }}">Careers</a>
         </nav>
+        </div>
 
-        <!-- Right Action Pills -->
-        <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        {{-- Right Action Pills --}}
+        <div class="flex items-center gap-2 shrink-0">
+            <!-- Post Property FREE CTA -->
+            <a href="{{ route('member.properties.create') }}"
+               class="rnr-list-cta inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap shadow-sm">
+                <span class="hidden sm:inline">Post Property</span>
+                <span class="sm:hidden">+ Post</span>
+                <span class="rnr-free-badge">FREE</span>
+            </a>
+
             <!-- Saved / Shortlist Drawer Toggle -->
-            <button type="button" onclick="toggleSavedDrawer()" class="relative hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 text-base font-semibold transition" title="Shortlisted Properties">
+            <button type="button" onclick="toggleSavedDrawer()" class="relative hidden sm:inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 text-sm font-semibold transition" title="Shortlisted Properties">
                 <svg class="w-4 h-4 text-rose-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-                <span class="hidden md:inline">Saved</span>
                 <span id="rnrSavedCount" class="bg-cyan-500 text-rnr-navy font-bold text-xs px-1.5 py-0.5 rounded-full">0</span>
             </button>
 
-            <a href="{{ route('contact') }}" class="rnr-btn-shine px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-600 hover:from-cyan-400 hover:to-teal-500 text-white font-bold text-xs sm:text-base shadow-md shadow-cyan-500/25 transition hover:-translate-y-0.5 whitespace-nowrap">
-                Contact Us
-            </a>
+            {{-- Join Free CTA --}}
+            @if(auth()->check() && !auth()->user()->canAccessAdminPanel())
+                <div class="rnr-nav-auth-group items-center gap-1.5 shrink-0">
+                    <a href="{{ route('member.properties.index') }}"
+                       class="px-2.5 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-400/30 text-xs sm:text-sm font-bold whitespace-nowrap transition">
+                        My Properties
+                    </a>
+                </div>
+            @else
+                <div class="rnr-nav-auth-group items-center shrink-0">
+                    <a href="{{ route('member.register') }}" style="background: #fbbf24; color: #09121d;" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold hover:opacity-90 transition whitespace-nowrap shadow-sm">Join Free</a>
+                </div>
+            @endif
 
             <!-- Mobile Hamburger -->
             <button type="button" id="mobileMenuBtn" aria-expanded="false" aria-controls="mobileMenu" aria-label="Toggle Menu"
@@ -431,34 +458,50 @@
         </div>
     </div>
 
-    <!-- Mobile Menu -->
+    {{-- Mobile Menu --}}
     <div id="mobileMenu" class="hidden lg:hidden bg-rnr-navy border-t border-white/10 px-4 py-4 space-y-3 text-base text-slate-200 shadow-2xl">
+        <a href="{{ route('member.properties.create') }}"
+           style="background: #fbbf24; color: #09121d;"
+           class="w-full py-3 px-4 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg">
+            <span>+ Post Your Property FREE</span>
+            <span class="px-2 py-0.5 rounded-full bg-rnr-dark text-amber-300 text-[10px]">Buy • Rent • PG</span>
+        </a>
+
+        @if(auth()->check() && !auth()->user()->canAccessAdminPanel())
+            <div class="grid grid-cols-2 gap-2">
+                <a href="{{ route('member.properties.index') }}"
+                   class="py-2.5 px-3 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-400/30 font-bold text-center text-sm">
+                    My Properties
+                </a>
+                <form action="{{ route('member.logout') }}" method="POST">
+                    @csrf
+                    <button type="submit" class="w-full py-2.5 px-3 rounded-xl bg-rose-500/20 text-rose-200 border border-rose-400/30 font-bold text-center text-sm">
+                        Sign Out
+                    </button>
+                </form>
+            </div>
+        @else
+            <a href="{{ route('member.register') }}" style="background: #06b6d4; color: #09121d;" class="block py-2.5 px-3 rounded-xl font-extrabold text-center text-sm">Join Free</a>
+        @endif
+
         <div class="grid grid-cols-2 gap-2">
-            <a href="{{ route('home') }}" class="py-2.5 px-3 rounded-xl font-semibold text-center border border-white/10 {{ request()->routeIs('home') ? 'bg-cyan-500/20 text-cyan-400 border-cyan-400/30' : 'bg-white/5 hover:bg-white/10 text-white' }}">Home</a>
-            <a href="{{ route('properties.index') }}" class="py-2.5 px-3 rounded-xl font-semibold text-center border border-white/10 {{ request()->routeIs('properties.*') ? 'bg-cyan-500/20 text-cyan-400 border-cyan-400/30' : 'bg-white/5 hover:bg-white/10 text-cyan-400' }}">All Properties</a>
+            <a href="{{ route('home') }}" class="py-2.5 px-3 rounded-xl font-semibold text-center border border-white/10 bg-white/5 hover:bg-white/10 text-white">Home</a>
+            <a href="{{ route('properties.buy') }}" class="py-2.5 px-3 rounded-xl font-semibold text-center border border-white/10 bg-white/5 hover:bg-white/10 text-white">Buy</a>
+            <a href="{{ route('properties.rent') }}" class="py-2.5 px-3 rounded-xl font-semibold text-center border border-white/10 bg-white/5 hover:bg-white/10 text-white">Rent</a>
+            <a href="{{ route('properties.pg') }}" class="py-2.5 px-3 rounded-xl font-semibold text-center border border-white/10 bg-white/5 hover:bg-white/10 text-cyan-300">PG / Co-living</a>
+            <a href="{{ route('properties.commercial') }}" class="py-2.5 px-3 rounded-xl font-semibold text-center border border-white/10 bg-white/5 hover:bg-white/10 text-white">Commercial</a>
+            <a href="{{ route('properties.residential') }}" class="py-2.5 px-3 rounded-xl font-semibold text-center border border-white/10 bg-white/5 hover:bg-white/10 text-white">Residential</a>
+            <a href="{{ route('properties.index') }}" class="py-2.5 px-3 rounded-xl font-semibold text-center border border-white/10 bg-white/5 hover:bg-white/10 text-white">Projects</a>
+            <a href="{{ route('page.careers') }}" class="py-2.5 px-3 rounded-xl font-semibold text-center border border-white/10 bg-white/5 hover:bg-white/10 text-white">Careers</a>
         </div>
 
         <div>
-            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5 px-1">Projects &amp; Cities</div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5 px-1">Top Cities</div>
             <div class="grid grid-cols-2 gap-2">
-                <a href="{{ route('properties.commercial') }}" class="py-2 px-3 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-medium">Commercial</a>
-                <a href="{{ route('properties.residential') }}" class="py-2 px-3 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-medium">Residential</a>
-                <a href="{{ route('properties.studio') }}" class="py-2 px-3 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-medium">Studio Suites</a>
                 <a href="{{ route('properties.city', 'noida') }}" class="py-2 px-3 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-medium">Noida</a>
                 <a href="{{ route('properties.city', 'gurugram') }}" class="py-2 px-3 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-medium">Gurugram</a>
+                <a href="{{ route('properties.city', 'mumbai') }}" class="py-2 px-3 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-medium">Mumbai</a>
                 <a href="{{ route('properties.city', 'goa') }}" class="py-2 px-3 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-medium">Goa</a>
-            </div>
-        </div>
-
-        <div>
-            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5 px-1">Company &amp; Insights</div>
-            <div class="grid grid-cols-2 gap-2">
-                <a href="{{ route('page.story') }}" class="py-2 px-3 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-medium">Our Story</a>
-                <a href="{{ route('blog.index') }}" class="py-2 px-3 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-medium">Blog</a>
-                <a href="{{ route('page.diligence') }}" class="py-2 px-3 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-medium">Due Diligence</a>
-                <a href="{{ route('page.knowledge') }}" class="py-2 px-3 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-medium">Knowledge Centre</a>
-                <a href="{{ route('page.why-cre') }}" class="py-2 px-3 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-medium">Why Commercial</a>
-                <a href="{{ route('page.careers') }}" class="py-2 px-3 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-medium">Careers</a>
             </div>
         </div>
 
@@ -469,32 +512,22 @@
                 <span>View Saved Properties</span>
                 <span id="rnrMobileSavedCount" class="bg-cyan-500 text-rnr-navy font-bold text-xs px-2 py-0.5 rounded-full">0</span>
             </button>
-            <a href="{{ route('contact') }}" class="block py-2.5 px-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-center text-sm">Contact Us</a>
-            <div class="space-y-2">
-                <button type="button" id="mobileLoginBtn" aria-expanded="false" aria-controls="mobileLoginOptions"
-                        onclick="toggleMobileLoginOptions()" style="touch-action: manipulation;"
-                        class="w-full py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-bold text-center border border-white/10">
-                    Login
-                </button>
-                <div id="mobileLoginOptions" class="hidden grid grid-cols-2 gap-2">
-                    <a href="{{ route('admin.login', ['type' => 'admin']) }}" class="py-2.5 px-3 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-bold text-center border border-white/10">Admin Login</a>
-                    <a href="{{ route('admin.login', ['type' => 'staff']) }}" class="py-2.5 px-3 rounded-lg bg-white/10 hover:bg-white/20 text-cyan-300 text-xs font-bold text-center border border-white/10">Staff Login</a>
-                </div>
-            </div>
         </div>
     </div>
 </header>
 
 <!-- PAGE CONTENT -->
 <main class="flex-1">
+    @include('partials.analytics')
     @yield('content')
 </main>
 
 <!-- FOOTER -->
 @include('partials.footer')
 
-<!-- FLOATING WHATSAPP CONCIERGE -->
+<!-- FLOATING CHAT & WHATSAPP CONCIERGE -->
 <div class="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-40 flex flex-col items-end gap-2.5">
+    @include('partials.chat-widget')
     <a href="https://wa.me/{{ $waNumber }}?text={{ rawurlencode('Hello RNR Infra, I would like property recommendations & brochures.') }}"
        target="_blank" rel="noopener"
        class="rnr-wa-pulse w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#25d366] text-white flex items-center justify-center shadow-2xl hover:scale-110 transition"
@@ -563,6 +596,7 @@
             list.splice(idx, 1);
         } else {
             list.unshift({ slug, title, price, url, img });
+            window.rnrAnalytics?.track('property_saved');
         }
         localStorage.setItem(KEY, JSON.stringify(list.slice(0, 20)));
         window.updateSavedUI();
@@ -586,26 +620,11 @@ window.closeMobileMenu = function() {
     const btn = document.getElementById('mobileMenuBtn');
     const iconOpen = document.getElementById('mobileMenuIconOpen');
     const iconClose = document.getElementById('mobileMenuIconClose');
-    const loginOpts = document.getElementById('mobileLoginOptions');
-    const loginBtn = document.getElementById('mobileLoginBtn');
     if (menu) menu.classList.add('hidden');
     if (btn) btn.setAttribute('aria-expanded', 'false');
     if (iconOpen) iconOpen.classList.remove('hidden');
     if (iconClose) iconClose.classList.add('hidden');
-    if (loginOpts) loginOpts.classList.add('hidden');
-    if (loginBtn) loginBtn.setAttribute('aria-expanded', 'false');
     document.body.style.overflow = '';
-};
-
-window.toggleMobileLoginOptions = function() {
-    const loginOpts = document.getElementById('mobileLoginOptions');
-    const loginBtn = document.getElementById('mobileLoginBtn');
-    const menu = document.getElementById('mobileMenu');
-    if (!loginOpts) return;
-    const willOpen = loginOpts.classList.contains('hidden');
-    loginOpts.classList.toggle('hidden', !willOpen);
-    if (loginBtn) loginBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-    if (willOpen && menu) menu.scrollTop = menu.scrollHeight;
 };
 
 window.toggleMobileMenu = function() {
@@ -636,37 +655,6 @@ document.addEventListener('click', function(e) {
 
 document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') window.closeMobileMenu();
-});
-
-window.toggleTopLoginMenu = function(e) {
-    if (e) e.stopPropagation();
-    const menu = document.getElementById('topLoginMenu');
-    const btn = document.getElementById('topLoginBtn');
-    if (!menu || !btn) return;
-    const willOpen = menu.classList.contains('hidden');
-    menu.classList.toggle('hidden', !willOpen);
-    btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-};
-
-document.addEventListener('click', function(e) {
-    const wrap = document.getElementById('topLoginWrap');
-    const menu = document.getElementById('topLoginMenu');
-    const btn = document.getElementById('topLoginBtn');
-    if (menu && !menu.classList.contains('hidden') && wrap && !wrap.contains(e.target)) {
-        menu.classList.add('hidden');
-        if (btn) btn.setAttribute('aria-expanded', 'false');
-    }
-});
-
-document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') {
-        const menu = document.getElementById('topLoginMenu');
-        const btn = document.getElementById('topLoginBtn');
-        if (menu && !menu.classList.contains('hidden')) {
-            menu.classList.add('hidden');
-            if (btn) btn.setAttribute('aria-expanded', 'false');
-        }
-    }
 });
 
 // Subtle scroll-triggered transform motion (never hides opacity)

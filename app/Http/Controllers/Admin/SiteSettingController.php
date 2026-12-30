@@ -38,12 +38,9 @@ class SiteSettingController extends Controller
 
         foreach (['logo_dark', 'logo_white', 'hero_banner_image'] as $fileKey) {
             if ($request->hasFile("files.{$fileKey}") && $request->file("files.{$fileKey}")->isValid()) {
-                $file = $request->file("files.{$fileKey}");
-                $name = time().'_'.Str::slug($fileKey).'.'.strtolower($file->getClientOriginalExtension() ?: 'jpg');
-                $file->move($dest, $name);
-                if ($fileKey === 'hero_banner_image') {
-                    ImageOptimizer::optimizeUploadedImage($dest . DIRECTORY_SEPARATOR . $name, 1280, 82);
-                }
+                $maxWidth = $fileKey === 'hero_banner_image' ? 1280 : 480;
+                $quality = $fileKey === 'hero_banner_image' ? 82 : 85;
+                $name = ImageOptimizer::saveUploadedAsWebp($request->file("files.{$fileKey}"), $dest, $fileKey, $maxWidth, $quality);
                 SiteSetting::where('key', $fileKey)->update(['value' => "uploads/brand/{$name}"]);
             }
         }

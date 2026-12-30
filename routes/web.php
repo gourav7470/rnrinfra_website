@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\CityController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\InquiryController;
 use App\Http\Controllers\Admin\JobApplicationController;
+use App\Http\Controllers\Admin\MemberController;
 use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\PropertyController as AdminPropertyController;
@@ -15,8 +16,12 @@ use App\Http\Controllers\Admin\SubscriberController;
 use App\Http\Controllers\ContentController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LeadController;
+use App\Http\Controllers\MemberAuthController;
+use App\Http\Controllers\MemberPropertyController;
 use App\Http\Controllers\PropertyController;
 use Illuminate\Support\Facades\Route;
+
+require __DIR__.'/analytics.php';
 
 // ==================== PUBLIC WEBSITE ROUTES ====================
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -27,11 +32,30 @@ Route::get('/property', [PropertyController::class, 'index']); // Legacy WP sear
 Route::get('/property/{slug}', [PropertyController::class, 'show'])->name('properties.show');
 Route::get('/api/search-suggestions', [PropertyController::class, 'autocomplete'])->name('properties.autocomplete');
 
-// Category shortcuts
+// Category & Purpose shortcuts (Buy, Rent, PG)
+Route::get('/buy', fn () => app(PropertyController::class)->index(request(), null, null, 'buy'))->name('properties.buy');
+Route::get('/rent', fn () => app(PropertyController::class)->index(request(), null, null, 'rent'))->name('properties.rent');
+Route::get('/pg', fn () => app(PropertyController::class)->index(request(), null, null, 'pg'))->name('properties.pg');
+Route::get('/pg-hostels', fn () => redirect()->route('properties.pg'));
 Route::get('/commercial', fn () => app(PropertyController::class)->index(request(), 'commercial'))->name('properties.commercial');
 Route::get('/residential', fn () => app(PropertyController::class)->index(request(), 'residential'))->name('properties.residential');
 Route::get('/studio-apartments', fn () => app(PropertyController::class)->index(request(), 'studio'))->name('properties.studio');
 Route::get('/city/{city}', fn (string $city) => app(PropertyController::class)->index(request(), null, $city))->name('properties.city');
+
+// Public Member Sign In / Join Free & Free Property Listing Portal
+Route::get('/sign-in', [MemberAuthController::class, 'showLogin'])->name('member.login');
+Route::post('/sign-in', [MemberAuthController::class, 'login'])->name('member.login.post');
+Route::get('/join-free', [MemberAuthController::class, 'showRegister'])->name('member.register');
+Route::post('/join-free', [MemberAuthController::class, 'register'])->name('member.register.post');
+Route::post('/account/logout', [MemberAuthController::class, 'logout'])->name('member.logout');
+
+Route::get('/list-property', [MemberPropertyController::class, 'create'])->name('member.properties.create');
+Route::post('/list-property', [MemberPropertyController::class, 'store'])->name('member.properties.store');
+Route::get('/my-properties', [MemberPropertyController::class, 'index'])->name('member.properties.index');
+Route::get('/my-properties/{property}/edit', [MemberPropertyController::class, 'edit'])->name('member.properties.edit');
+Route::put('/my-properties/{property}', [MemberPropertyController::class, 'update'])->name('member.properties.update');
+Route::post('/my-properties/{property}/toggle', [MemberPropertyController::class, 'toggleActive'])->name('member.properties.toggle');
+Route::delete('/my-properties/{property}', [MemberPropertyController::class, 'destroy'])->name('member.properties.destroy');
 
 // Legacy WordPress SEO URL compatibility so existing links never 404
 Route::get('/commercial-property-for-sale-{city}', fn (string $city) => app(PropertyController::class)->index(request(), 'commercial', $city));
@@ -52,6 +76,10 @@ Route::get('/our-story', fn () => app(ContentController::class)->pageShow('our-s
 Route::get('/due-diligence-process', fn () => app(ContentController::class)->pageShow('due-diligence-process'))->name('page.diligence');
 Route::get('/why-commercial-real-estate', fn () => app(ContentController::class)->pageShow('why-commercial-real-estate'))->name('page.why-cre');
 Route::get('/knowledge-centre', fn () => app(ContentController::class)->pageShow('knowledge-centre'))->name('page.knowledge');
+Route::get('/privacy-policy', fn () => app(ContentController::class)->pageShow('privacy-policy'))->name('page.privacy');
+Route::get('/terms-and-conditions', fn () => app(ContentController::class)->pageShow('terms-and-conditions'))->name('page.terms');
+Route::get('/privacy', fn () => redirect()->route('page.privacy'));
+Route::get('/terms', fn () => redirect()->route('page.terms'));
 Route::get('/careers', [ContentController::class, 'careers'])->name('page.careers');
 Route::post('/careers/apply', [ContentController::class, 'applyCareer'])->name('careers.apply');
 
@@ -66,6 +94,11 @@ Route::post('/inquiries', [LeadController::class, 'storeInquiry'])->name('inquir
 Route::post('/subscribe', [LeadController::class, 'storeSubscribe'])->name('subscribe.store');
 
 // ==================== CUSTOM LARAVEL ADMIN PANEL ====================
+Route::get('/staff', fn () => auth()->check() && auth()->user()->isStaffMember()
+    ? redirect()->route('admin.dashboard')
+    : redirect()->route('admin.login', ['type' => 'staff']))->name('staff.entry');
+Route::get('/staff/login', fn () => redirect()->route('admin.login', ['type' => 'staff']))->name('staff.login');
+
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.post');
@@ -112,6 +145,15 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('subscribers/export/csv', [SubscriberController::class, 'exportCsv'])
             ->middleware('admin:subscribers,can_export')
             ->name('subscribers.export');
+
+        // Registered Public Members / Property Owners (Join Free signups)
+        Route::middleware('admin:inquiries')->group(function () {
+            Route::get('members', [MemberController::class, 'index'])->name('members.index');
+            Route::post('members/{member}/toggle-status', [MemberController::class, 'toggleStatus'])->name('members.toggle-status');
+        });
+        Route::delete('members/{member}', [MemberController::class, 'destroy'])
+            ->middleware('admin:inquiries,can_delete')
+            ->name('members.destroy');
 
         // Careers Jobs & Job Applications CRM
         Route::middleware('admin:careers')->group(function () {

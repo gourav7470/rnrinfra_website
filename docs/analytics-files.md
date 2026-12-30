@@ -1,0 +1,60 @@
+# Changed and newly created files
+
+Generated from the working tree for this upgrade. New application code, migration, frontend assets, tests, and documentation remain uncommitted for review. No credentials or test databases are included.
+
+- `.cpanel.yml`
+- `.env.example`
+- `README.md`
+- `app/Contracts/LeadCrmIntegration.php`
+- `app/Http/Controllers/Admin/AnalyticsController.php`
+- `app/Http/Controllers/Admin/CityController.php`
+- `app/Http/Controllers/Admin/InquiryController.php`
+- `app/Http/Controllers/Admin/PropertyController.php`
+- `app/Http/Controllers/AnalyticsController.php`
+- `app/Http/Controllers/DiscoveryController.php`
+- `app/Http/Controllers/LeadController.php`
+- `app/Http/Controllers/PropertyController.php`
+- `app/Jobs/SyncInquiryToCrm.php`
+- `app/Models/City.php`
+- `app/Models/Inquiry.php`
+- `app/Models/Property.php`
+- `app/Models/User.php`
+- `app/Support/Analytics.php`
+- `app/Support/AnalyticsCharts.php`
+- `app/Support/AnalyticsReport.php`
+- `app/Support/GoogleAnalyticsReports.php`
+- `app/Support/PropertyDiscovery.php`
+- `app/Support/SpreadsheetExport.php`
+- `config/analytics.php`
+- `database/migrations/2026_12_29_000001_add_location_and_analytics.php`
+- `database/seeders/RnrDataSeeder.php`
+- `docs/analytics-api.md`
+- `docs/analytics-audit.md`
+- `docs/analytics-deployment.md`
+- `docs/analytics-files.md` (replaced generated asset)
+- `docs/analytics-testing.md`
+- `docs/analytics.md`
+- `phpunit.xml`
+- `public/build/assets/app-BeGeIHut.css` (replaced generated asset)
+- `public/build/assets/app-CY-V4dw8.css`
+- `public/build/manifest.json`
+- `public/js/rnr-analytics.js`
+- `resources/views/admin/analytics/index.blade.php`
+- `resources/views/admin/cities/index.blade.php`
+- `resources/views/admin/inquiries/index.blade.php`
+- `resources/views/admin/layouts/nav-items.blade.php`
+- `resources/views/admin/properties/form.blade.php`
+- `resources/views/layouts/app.blade.php`
+- `resources/views/pages/analytics-privacy.blade.php`
+- `resources/views/partials/analytics.blade.php`
+- `resources/views/partials/auto-filter-script.blade.php`
+- `resources/views/partials/callback-modal.blade.php`
+- `resources/views/properties/index.blade.php`
+- `routes/analytics.php`
+- `routes/console.php`
+- `routes/web.php`
+- `tests/Feature/AnalyticsTest.php`
+- `tests/Feature/PreloaderAndPerformanceTest.php`
+- `tests/Feature/RnrPortalTest.php`
+- `tests/TestCase.php`
+- `tests/browser/analytics.cjs`

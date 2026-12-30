@@ -27,7 +27,7 @@
         @foreach($posts as $post)
         <article class="rnr-card bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col shadow-sm">
             <a href="{{ route('blog.show', $post->slug) }}" class="h-52 overflow-hidden block bg-slate-100">
-                <img src="{{ asset($post->featured_image ?: 'uploads/blog/blog-01.jpg') }}" alt="{{ $post->title }}" class="rnr-card-img w-full h-full object-cover" loading="lazy" decoding="async">
+                <img src="{{ asset($post->featured_image ?: 'uploads/blog/blog-01.webp') }}" alt="{{ $post->title }}" class="rnr-card-img w-full h-full object-cover" loading="lazy" decoding="async">
             </a>
             <div class="p-6 flex flex-col flex-1">
                 <div class="flex items-center justify-between text-xs text-slate-500 mb-2">

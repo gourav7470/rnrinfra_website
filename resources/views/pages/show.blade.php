@@ -1,6 +1,9 @@
 @extends('layouts.app')
 
-@section('title', $page->title . ' — RNR Infra')
+@section('title', $page->meta_title ?: ($page->title . ' — RNR Infra'))
+@if($page->meta_description)
+@section('meta_description', $page->meta_description)
+@endif
 
 @section('content')
 <section class="bg-gradient-to-br from-rnr-navy via-rnr-dark to-rnr-slate text-white py-14 border-b border-white/10">

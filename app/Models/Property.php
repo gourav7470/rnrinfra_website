@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Property extends Model
 {
     protected $fillable = [
+        'user_id', 'latitude', 'longitude', 'sector', 'area_sqft',
         'title',
         'slug',
         'city_id',
@@ -17,9 +18,13 @@ class Property extends Model
         'category',
         'sub_type',
         'listing_status',
+        'listed_by',
         'possession_status',
+        'furnishing',
         'builder_name',
         'rera_number',
+        'contact_name',
+        'contact_phone',
         'price_numeric',
         'price_display',
         'area_display',
@@ -54,6 +59,11 @@ class Property extends Model
         return $this->belongsTo(City::class);
     }
 
+    public function owner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
     public function images(): HasMany
     {
         return $this->hasMany(PropertyImage::class)->orderBy('sort_order');
@@ -75,6 +85,7 @@ class Property extends Model
             'commercial' => 'Commercial',
             'residential' => 'Residential',
             'studio' => 'Studio Suites',
+            'pg' => 'PG / Co-living',
             default => ucfirst($this->category),
         };
     }
@@ -83,7 +94,9 @@ class Property extends Model
     {
         return match ($this->listing_status) {
             'for_sale' => 'For Sale',
-            'for_lease' => 'Pre-Leased / Lease',
+            'for_rent' => 'For Rent',
+            'for_lease' => 'For Lease / Pre-Leased',
+            'pg' => 'PG / Paying Guest',
             'new_launch' => 'New Launch',
             'ready_to_move' => 'Ready to Move',
             default => ucfirst(str_replace('_', ' ', $this->listing_status)),

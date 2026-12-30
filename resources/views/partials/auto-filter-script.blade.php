@@ -60,6 +60,7 @@ window.rnrBindAutoFilter = function(config) {
             if (pushHistory) {
                 window.history.replaceState({}, '', url);
             }
+            document.dispatchEvent(new CustomEvent('rnr:filtered', {detail: {empty: !!doc.querySelector('[data-rnr-no-results]')}}));
         } catch (err) {
             if (err.name !== 'AbortError') {
                 window.location.href = url;

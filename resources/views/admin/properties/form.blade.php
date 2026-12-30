@@ -22,6 +22,21 @@
     @csrf
     @if($property->exists) @method('PUT') @endif
 
+    @if(\App\Support\Analytics::settings()['location_enabled'])
+    <div class="lg:col-span-12 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <h2 class="rnr-admin-heading font-extrabold text-[#0d1b2a] border-b border-slate-100 pb-2 mb-4">Verified Location Coordinates, Sector &amp; Area</h2>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            @foreach(['latitude'=>'Latitude (e.g. 28.5355)','longitude'=>'Longitude (e.g. 77.3910)','sector'=>'Sector / Zone','area_sqft'=>'Area (Sq.Ft numeric)'] as $field=>$ph)
+            <div>
+                <label class="block text-sm font-bold text-slate-700 mb-1.5">{{ ucfirst(str_replace('_',' ',$field)) }}</label>
+                <input name="{{ $field }}" value="{{ old($field,$property->$field) }}" placeholder="{{ $ph }}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-[15px] focus:border-cyan-500 outline-none">
+            </div>
+            @endforeach
+        </div>
+        <p class="text-xs text-slate-500 mt-2">Enter verified coordinates only; leave unknown values blank.</p>
+    </div>
+    @endif
+
     <!-- LEFT 8 COLS: MAIN PROPERTY DETAILS -->
     <div class="lg:col-span-8 space-y-6">
 
@@ -50,12 +65,15 @@
                         <option value="commercial" {{ old('category', $property->category) === 'commercial' ? 'selected' : '' }}>Commercial</option>
                         <option value="residential" {{ old('category', $property->category) === 'residential' ? 'selected' : '' }}>Residential</option>
                         <option value="studio" {{ old('category', $property->category) === 'studio' ? 'selected' : '' }}>Studio Suites</option>
+                        <option value="pg" {{ old('category', $property->category) === 'pg' ? 'selected' : '' }}>PG / Co-living</option>
                     </select>
                 </div>
                 <div>
                     <label class="block text-sm font-bold text-slate-700 mb-1.5">Listing Type *</label>
                     <select name="listing_status" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-[15px] bg-white outline-none">
                         <option value="for_sale" {{ old('listing_status', $property->listing_status) === 'for_sale' ? 'selected' : '' }}>For Sale</option>
+                        <option value="for_rent" {{ old('listing_status', $property->listing_status) === 'for_rent' ? 'selected' : '' }}>For Rent</option>
+                        <option value="pg" {{ old('listing_status', $property->listing_status) === 'pg' ? 'selected' : '' }}>PG / Paying Guest</option>
                         <option value="new_launch" {{ old('listing_status', $property->listing_status) === 'new_launch' ? 'selected' : '' }}>New Launch</option>
                         <option value="ready_to_move" {{ old('listing_status', $property->listing_status) === 'ready_to_move' ? 'selected' : '' }}>Ready to Move</option>
                         <option value="for_lease" {{ old('listing_status', $property->listing_status) === 'for_lease' ? 'selected' : '' }}>Pre-Leased / Lease</option>

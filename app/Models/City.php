@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class City extends Model
 {
     protected $fillable = [
+        'country', 'latitude', 'longitude',
         'name',
         'slug',
         'state',

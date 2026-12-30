@@ -81,66 +81,81 @@
             </div>
             @endif
 
+            @if($errors->any())
+            <div class="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-sm">
+                <div class="font-bold mb-1">Please check the following:</div>
+                <ul class="list-disc pl-5 space-y-0.5">
+                    @foreach($errors->all() as $err)
+                        <li>{{ $err }}</li>
+                    @endforeach
+                </ul>
+            </div>
+            @endif
+
             <form action="{{ route('inquiries.store') }}" method="POST" class="space-y-4">
                 @csrf
                 <input type="hidden" name="source" value="contact_page">
+                <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;opacity:0;">
+                    <label>Website <input type="text" name="_hp_website" value="" tabindex="-1" autocomplete="off"></label>
+                </div>
                 <div class="grid sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Full Name *</label>
-                        <input type="text" name="name" required placeholder="e.g. Rahul Sharma" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm focus:bg-white focus:border-cyan-500 outline-none">
+                        <label class="block text-sm sm:text-[15px] font-bold text-slate-700 mb-1.5">Full Name *</label>
+                        <input type="text" name="name" value="{{ old('name') }}" required placeholder="e.g. Rahul Sharma" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-[15.5px] focus:bg-white focus:border-cyan-500 outline-none">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Phone / WhatsApp *</label>
-                        <input type="tel" name="phone" required placeholder="+91 98765 43210" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm focus:bg-white focus:border-cyan-500 outline-none">
+                        <label class="block text-sm sm:text-[15px] font-bold text-slate-700 mb-1.5">Phone / WhatsApp *</label>
+                        <input type="tel" name="phone" value="{{ old('phone') }}" required placeholder="+91 98765 43210" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-[15.5px] focus:bg-white focus:border-cyan-500 outline-none">
                     </div>
                 </div>
 
                 <div class="grid sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Email Address</label>
-                        <input type="email" name="email" placeholder="name@example.com" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm focus:bg-white focus:border-cyan-500 outline-none">
+                        <label class="block text-sm sm:text-[15px] font-bold text-slate-700 mb-1.5">Email Address</label>
+                        <input type="email" name="email" value="{{ old('email') }}" placeholder="name@example.com" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-[15.5px] focus:bg-white focus:border-cyan-500 outline-none">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Preferred City</label>
-                        <select name="city" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm focus:bg-white focus:border-cyan-500 outline-none">
-                            <option value="Noida & Greater Noida">Noida &amp; Greater Noida</option>
-                            <option value="Gurugram">Gurugram</option>
-                            <option value="Mumbai">Mumbai</option>
-                            <option value="Pune">Pune</option>
-                            <option value="Goa">Goa</option>
+                        <label class="block text-sm sm:text-[15px] font-bold text-slate-700 mb-1.5">Preferred City</label>
+                        @php($oldCity = old('city'))
+                        <select name="city" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-[15.5px] focus:bg-white focus:border-cyan-500 outline-none">
+                            @foreach(['Noida & Greater Noida', 'Gurugram', 'Mumbai', 'Pune', 'Goa'] as $cityOpt)
+                                <option value="{{ $cityOpt }}" {{ $oldCity === $cityOpt ? 'selected' : '' }}>{{ $cityOpt }}</option>
+                            @endforeach
                         </select>
                     </div>
                 </div>
 
                 <div class="grid sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Property Category</label>
-                        <select name="category" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm focus:bg-white focus:border-cyan-500 outline-none">
-                            <option value="Commercial Retail & Food Court">Commercial Retail &amp; Food Court</option>
-                            <option value="Grade-A IT & Office Spaces">Grade-A IT &amp; Office Spaces</option>
-                            <option value="Luxury Studio Suites">Luxury Studio Suites</option>
-                            <option value="Ultra-Luxury Residential">Ultra-Luxury Residential</option>
-                            <option value="Villa Plots">Villa Plots / Land</option>
+                        <label class="block text-sm sm:text-[15px] font-bold text-slate-700 mb-1.5">Property Category</label>
+                        @php($oldCat = old('category'))
+                        <select name="category" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-[15.5px] focus:bg-white focus:border-cyan-500 outline-none">
+                            @foreach(['Commercial Retail & Food Court', 'Grade-A IT & Office Spaces', 'Luxury Studio Suites', 'Ultra-Luxury Residential', 'Villa Plots' => 'Villa Plots / Land'] as $catVal => $catLabel)
+                                @php($val = is_int($catVal) ? $catLabel : $catVal)
+                                <option value="{{ $val }}" {{ $oldCat === $val ? 'selected' : '' }}>{{ $catLabel }}</option>
+                            @endforeach
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Investment Budget</label>
-                        <select name="budget" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm focus:bg-white focus:border-cyan-500 outline-none">
-                            <option value="₹35 Lac - ₹75 Lac">₹35 Lac - ₹75 Lac</option>
-                            <option value="₹75 Lac - ₹1.5 Cr">₹75 Lac - ₹1.5 Cr</option>
-                            <option value="₹1.5 Cr - ₹3 Cr">₹1.5 Cr - ₹3 Cr</option>
-                            <option value="₹3 Cr - ₹10 Cr">₹3 Cr - ₹10 Cr</option>
-                            <option value="₹10 Cr+ Institutional">₹10 Cr+ Institutional</option>
+                        <label class="block text-sm sm:text-[15px] font-bold text-slate-700 mb-1.5">Investment Budget</label>
+                        @php($oldBudget = old('budget'))
+                        <select name="budget" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-[15.5px] focus:bg-white focus:border-cyan-500 outline-none">
+                            @foreach(['₹35 Lac - ₹75 Lac', '₹75 Lac - ₹1.5 Cr', '₹1.5 Cr - ₹3 Cr', '₹3 Cr - ₹10 Cr', '₹10 Cr+ Institutional'] as $budOpt)
+                                <option value="{{ $budOpt }}" {{ $oldBudget === $budOpt ? 'selected' : '' }}>{{ $budOpt }}</option>
+                            @endforeach
                         </select>
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-sm font-bold text-slate-700 mb-1">Message / Specific Project</label>
-                    <textarea name="message" rows="3" placeholder="Tell us your requirements..." class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-base focus:bg-white focus:border-cyan-500 outline-none">{{ $prefillSubject }}</textarea>
+                    <label for="contactMessageBox" class="block text-sm sm:text-[15px] font-bold text-slate-700 mb-1.5">Message / Specific Project</label>
+                    <textarea id="contactMessageBox" name="message" rows="3" maxlength="1500"
+                              placeholder="Share your preferred unit size, location, or specific project name (e.g. Elan Epic, M3M Sector 72)..."
+                              class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 text-[15.5px] leading-relaxed focus:bg-white focus:border-cyan-500 outline-none">{{ old('message', $prefillSubject) }}</textarea>
+                    <p class="text-xs text-slate-400 mt-1">Direct links or HTML tags are not permitted.</p>
                 </div>
 
-                <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-rnr-navy to-rnr-slate hover:from-teal-700 hover:to-cyan-500 text-white font-bold text-sm shadow-lg transition">
+                <button type="submit" class="rnr-btn-shine w-full py-3.5 rounded-xl bg-gradient-to-r from-rnr-navy to-rnr-slate hover:from-teal-700 hover:to-cyan-500 text-white font-bold text-base shadow-lg transition">
                     Submit Consultation Request &rarr;
                 </button>
             </form>

@@ -9,6 +9,11 @@
         <h2 class="font-extrabold text-lg text-[#0d1b2a] mb-4">+ Add New City</h2>
         <form action="{{ route('admin.cities.store') }}" method="POST" enctype="multipart/form-data" class="space-y-3.5 text-sm">
             @csrf
+            @if(\App\Support\Analytics::settings()['location_enabled'])
+            @foreach(['country','latitude','longitude'] as $field)
+            <label class="block">{{ ucfirst($field) }}<input name="{{ $field }}" value="{{ old($field, $field==='country' ? 'India' : '') }}" class="w-full border rounded px-3 py-2"></label>
+            @endforeach
+            @endif
             <div>
                 <label class="block font-bold text-slate-700 mb-1">City Name *</label>
                 <input type="text" name="name" required placeholder="e.g. Ayodhya, Bengaluru" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 outline-none focus:border-cyan-500">
@@ -61,7 +66,7 @@
                         <td class="px-4 py-3.5 font-extrabold text-cyan-700">{{ $c->properties_count }}</td>
                         <td class="px-4 py-3.5 text-right space-x-2 whitespace-nowrap">
                             <button type="button"
-                                    onclick="openEditCityModal('{{ route('admin.cities.update', $c) }}', @js($c->name), @js($c->state ?? ''), @js($c->tagline ?? ''), {{ (int) $c->sort_order }})"
+                                    onclick="openEditCityModal('{{ route('admin.cities.update', $c) }}', @js($c->name), @js($c->state ?? ''), @js($c->tagline ?? ''), {{ (int) $c->sort_order }}, @js($c->country ?? 'India'), @js($c->latitude), @js($c->longitude))"
                                     class="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-700 text-white font-bold text-xs">
                                 Edit
                             </button>
@@ -87,6 +92,11 @@
         <h3 class="text-lg font-extrabold text-[#0d1b2a] mb-4">Edit City</h3>
         <form id="editCityForm" method="POST" enctype="multipart/form-data" class="space-y-3.5 text-sm">
             @csrf @method('PUT')
+            @if(\App\Support\Analytics::settings()['location_enabled'])
+            @foreach(['country','latitude','longitude'] as $field)
+            <label class="block">{{ ucfirst($field) }}<input name="{{ $field }}" id="ec-{{ $field }}" class="w-full border rounded px-3 py-2"></label>
+            @endforeach
+            @endif
             <div>
                 <label class="block font-bold text-slate-700 mb-1">City Name *</label>
                 <input type="text" name="name" id="ecName" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 outline-none focus:border-cyan-500">
@@ -116,7 +126,10 @@
 </div>
 
 <script>
-function openEditCityModal(url, name, state, tagline, order) {
+function openEditCityModal(url, name, state, tagline, order, country, latitude, longitude) {
+    for (const [key,value] of Object.entries({country,latitude,longitude})) {
+        const input = document.getElementById('ec-'+key); if(input) input.value = value ?? '';
+    }
     document.getElementById('editCityForm').action = url;
     document.getElementById('ecName').value = name;
     document.getElementById('ecState').value = state;

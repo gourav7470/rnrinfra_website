@@ -1,11 +1,19 @@
 @php
-    $waNumber = preg_replace('/\D+/', '', $siteSettings['whatsapp_number'] ?? '917011830509');
-    $imgSrc = asset($property->featured_image ?: 'uploads/properties/luxury_highrise_towers.jpg');
+    $contactPhone = $property->contact_phone ?: ($siteSettings['whatsapp_number'] ?? '917011830509');
+    $waNumber = preg_replace('/\D+/', '', $contactPhone);
+    if (strlen($waNumber) === 10) {
+        $waNumber = '91' . $waNumber;
+    }
+    $imgSrc = asset($property->featured_image ?: 'uploads/properties/luxury_highrise_towers.webp');
     $galCount = max(1, (int) ($property->images_count ?? $property->images->count()));
+    $purposeAttr = ($property->category === 'pg' || $property->listing_status === 'pg')
+        ? 'pg'
+        : (in_array($property->listing_status, ['for_rent', 'for_lease'], true) ? 'rent' : 'buy');
 @endphp
 
 <article class="rnr-card min-w-0 bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col group shadow-sm"
          data-category="{{ $property->category }}"
+         data-purpose="{{ $purposeAttr }}"
          data-city="{{ $property->city?->slug }}"
          data-studio="{{ $property->is_studio ? '1' : '0' }}">
 
@@ -22,6 +30,14 @@
             <span class="bg-rnr-dark/90 backdrop-blur-sm text-white text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-md">
                 {{ $property->city?->name }}
             </span>
+            @if($purposeAttr === 'rent')
+                <span class="bg-indigo-600 text-white text-xs font-bold px-2.5 py-1 rounded-md shadow">For Rent</span>
+            @elseif($purposeAttr === 'pg')
+                <span class="bg-emerald-600 text-white text-xs font-bold px-2.5 py-1 rounded-md shadow">PG / Co-living</span>
+            @endif
+            @if($property->listed_by === 'owner')
+                <span class="bg-amber-400 text-rnr-navy text-xs font-extrabold px-2 py-1 rounded-md shadow">Owner</span>
+            @endif
         </div>
 
         <!-- Top Right: Save Heart -->

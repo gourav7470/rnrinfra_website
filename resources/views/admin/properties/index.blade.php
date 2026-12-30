@@ -5,8 +5,8 @@
 
 @section('content')
 <div class="bg-white rounded-2xl border border-slate-200 p-4 mb-6 shadow-sm">
-    <form id="adminPropertiesFilterForm" action="{{ route('admin.properties.index') }}" method="GET" class="grid sm:grid-cols-4 gap-3 text-sm">
-        <input type="text" name="q" value="{{ request('q') }}" placeholder="Search title, builder, type, sector..."
+    <form id="adminPropertiesFilterForm" action="{{ route('admin.properties.index') }}" method="GET" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 text-sm">
+        <input type="text" name="q" value="{{ request('q') }}" placeholder="Search title, builder, phone, sector..."
                class="px-3.5 py-2.5 rounded-xl border border-slate-300 outline-none focus:border-cyan-500">
         <select name="city_id" class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white outline-none">
             <option value="">All Cities</option>
@@ -19,6 +19,12 @@
             <option value="commercial" {{ request('category') === 'commercial' ? 'selected' : '' }}>Commercial</option>
             <option value="residential" {{ request('category') === 'residential' ? 'selected' : '' }}>Residential</option>
             <option value="studio" {{ request('category') === 'studio' ? 'selected' : '' }}>Studio Suites</option>
+            <option value="pg" {{ request('category') === 'pg' ? 'selected' : '' }}>PG / Co-living</option>
+        </select>
+        <select name="listed_by" class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white outline-none">
+            <option value="">All Sources (Admin &amp; Customer)</option>
+            <option value="owner" {{ request('listed_by') === 'owner' ? 'selected' : '' }}>Customer Free Listings (Owner)</option>
+            <option value="builder" {{ request('listed_by') === 'builder' ? 'selected' : '' }}>Admin / Builder Projects</option>
         </select>
         <div class="flex gap-2">
             <a href="{{ route('admin.properties.index') }}" class="flex-1 text-center px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">Reset</a>
@@ -38,11 +44,15 @@
         @forelse($properties as $prop)
         <div class="p-4 space-y-3">
             <div class="flex items-start gap-3">
-                <img src="{{ asset($prop->featured_image ?: 'uploads/properties/luxury_highrise_towers.jpg') }}" class="w-16 h-14 object-cover rounded-xl border border-slate-200 shrink-0" alt="">
+                <img src="{{ asset($prop->featured_image ?: 'uploads/properties/luxury_highrise_towers.webp') }}" class="w-16 h-14 object-cover rounded-xl border border-slate-200 shrink-0" alt="">
                 <div class="min-w-0 flex-1">
                     <div class="font-bold text-[#0d1b2a] text-[15px] leading-snug">{{ $prop->title }}</div>
                     <div class="text-slate-500 text-xs mt-0.5">{{ $prop->city?->name }} &bull; {{ ucfirst($prop->category) }}</div>
                     <div class="font-extrabold text-[#0d1b2a] text-sm mt-1">{{ $prop->price_display }}</div>
+                    <a href="{{ route('admin.inquiries.index', ['property_id' => $prop->id]) }}"
+                       class="inline-block mt-1 px-2 py-0.5 rounded-full text-[11px] font-bold {{ ($prop->inquiries_count ?? 0) > 0 ? 'bg-cyan-100 text-cyan-800' : 'bg-slate-100 text-slate-500' }}">
+                        Enquiries: {{ $prop->inquiries_count ?? 0 }} &rarr;
+                    </a>
                 </div>
             </div>
 
@@ -98,10 +108,23 @@
                 @forelse($properties as $prop)
                 <tr class="hover:bg-slate-50">
                     <td class="px-4 py-3.5 flex items-center gap-3">
-                        <img src="{{ asset($prop->featured_image ?: 'uploads/properties/luxury_highrise_towers.jpg') }}" class="w-16 h-12 object-cover rounded-lg border border-slate-200 shrink-0" alt="">
+                        <img src="{{ asset($prop->featured_image ?: 'uploads/properties/luxury_highrise_towers.webp') }}" class="w-16 h-12 object-cover rounded-lg border border-slate-200 shrink-0" alt="">
                         <div>
-                            <div class="font-bold text-[#0d1b2a] text-[15px]">{{ $prop->title }}</div>
-                            <div class="text-slate-500 text-xs">{{ $prop->builder_name }} &bull; {{ $prop->locality }}</div>
+                            <div class="font-bold text-[#0d1b2a] text-[15px]">
+                                {{ $prop->title }}
+                                @if($prop->listed_by === 'owner' || $prop->listed_by === 'agent' || $prop->user_id)
+                                    <span class="ml-1 inline-block px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">Customer Free</span>
+                                @endif
+                            </div>
+                            <div class="text-slate-500 text-xs">
+                                {{ $prop->contact_name ?: $prop->builder_name }}
+                                @if($prop->contact_phone) &bull; {{ $prop->contact_phone }} @endif
+                                &bull; {{ $prop->locality }}
+                            </div>
+                            <a href="{{ route('admin.inquiries.index', ['property_id' => $prop->id]) }}"
+                               class="inline-block mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold {{ ($prop->inquiries_count ?? 0) > 0 ? 'bg-cyan-100 text-cyan-800 hover:bg-cyan-200' : 'bg-slate-100 text-slate-500' }} transition">
+                                Enquiries: {{ $prop->inquiries_count ?? 0 }} &rarr;
+                            </a>
                         </div>
                     </td>
                     <td class="px-4 py-3.5">

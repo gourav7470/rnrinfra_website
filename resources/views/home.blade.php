@@ -2,10 +2,36 @@
 
 @section('title', ($siteSettings['site_name'] ?? 'RNR Infra') . ' — Verified Commercial & Luxury Properties Across India')
 
-@section('content')
 @php
-    $heroImg = asset($siteSettings['hero_banner_image'] ?? 'uploads/brand/home_hero_banner.jpg');
+    $heroImg = asset($siteSettings['hero_banner_image'] ?? 'uploads/brand/home_hero_banner.webp');
 @endphp
+
+@push('styles')
+<link rel="preload" as="image" href="{{ $heroImg }}" fetchpriority="high">
+<style>
+    @media (max-width: 639px) {
+        .rnr-collection-card {
+            flex-direction: column !important;
+            align-items: flex-start !important;
+            gap: 0.55rem !important;
+            padding: 0.85rem !important;
+            overflow: hidden;
+        }
+        .rnr-collection-title {
+            font-size: 13px !important;
+            line-height: 1.25 !important;
+            overflow-wrap: break-word;
+            word-break: normal;
+        }
+        .rnr-collection-sub {
+            font-size: 11px !important;
+            line-height: 1.3 !important;
+        }
+    }
+</style>
+@endpush
+
+@section('content')
 
 <!-- 1. CRISP ARCHITECTURAL HERO & SMART KEYWORD + TYPE SEARCH -->
 <style>
@@ -111,6 +137,7 @@
                         <option value="commercial">Commercial</option>
                         <option value="residential">Residential</option>
                         <option value="studio">Studio Suites</option>
+                        <option value="pg">PG / Co-living</option>
                     </select>
                 </div>
 
@@ -156,9 +183,9 @@
             <span class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-cyan-50 text-rnr-teal flex items-center justify-center shrink-0 group-hover:bg-cyan-500 group-hover:text-white transition">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M9 8h1"/><path d="M9 12h1"/><path d="M9 16h1"/><path d="M14 8h1"/><path d="M14 12h1"/><path d="M14 16h1"/><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16"/></svg>
             </span>
-            <div class="min-w-0">
-                <div class="font-bold text-[13.5px] sm:text-[15px] text-rnr-dark leading-snug">High-Yield Commercial</div>
-                <div class="text-[11px] sm:text-xs text-slate-500 truncate">Retail &amp; Malls &bull; {{ $commercialCount }} Projects</div>
+            <div class="min-w-0 w-full">
+                <div class="rnr-collection-title font-bold text-[13.5px] sm:text-[15px] text-rnr-dark leading-snug">High-Yield Commercial</div>
+                <div class="rnr-collection-sub text-[11px] sm:text-xs text-slate-500 truncate">Retail &amp; Malls &bull; {{ $commercialCount }} Projects</div>
             </div>
         </a>
 
@@ -166,43 +193,46 @@
             <span class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 group-hover:bg-amber-500 group-hover:text-white transition">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
             </span>
-            <div class="min-w-0">
-                <div class="font-bold text-[13.5px] sm:text-[15px] text-rnr-dark leading-snug">Luxury Homes</div>
-                <div class="text-[11px] sm:text-xs text-slate-500 truncate">Condos &amp; Floors &bull; {{ $residentialCount }} Projects</div>
+            <div class="min-w-0 w-full">
+                <div class="rnr-collection-title font-bold text-[13.5px] sm:text-[15px] text-rnr-dark leading-snug">Luxury Homes</div>
+                <div class="rnr-collection-sub text-[11px] sm:text-xs text-slate-500 truncate">Condos &amp; Floors &bull; {{ $residentialCount }} Projects</div>
             </div>
         </a>
 
-        <a href="{{ route('properties.studio') }}" class="rnr-collection-card min-w-0 bg-white rounded-2xl p-3 sm:p-4 border border-slate-200 shadow-lg hover:border-indigo-400 flex items-center gap-2.5 sm:gap-3.5 group">
+        <a href="{{ route('properties.rent') }}" class="rnr-collection-card min-w-0 bg-white rounded-2xl p-3 sm:p-4 border border-slate-200 shadow-lg hover:border-indigo-400 flex items-center gap-2.5 sm:gap-3.5 group">
             <span class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 group-hover:bg-indigo-600 group-hover:text-white transition">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
             </span>
-            <div class="min-w-0">
-                <div class="font-bold text-[13.5px] sm:text-[15px] text-rnr-dark leading-snug">Studio Suites</div>
-                <div class="text-[11px] sm:text-xs text-slate-500 truncate">Serviced ROI &bull; {{ $studioCount }} Projects</div>
+            <div class="min-w-0 w-full">
+                <div class="rnr-collection-title font-bold text-[13.5px] sm:text-[15px] text-rnr-dark leading-snug">Properties on Rent</div>
+                <div class="rnr-collection-sub text-[11px] sm:text-xs text-slate-500 truncate">Homes &amp; Shops &bull; {{ $rentCount ?? 0 }} Rentals</div>
             </div>
         </a>
 
-        <a href="{{ route('properties.index', ['status' => 'ready_to_move']) }}" class="rnr-collection-card min-w-0 bg-white rounded-2xl p-3 sm:p-4 border border-slate-200 shadow-lg hover:border-emerald-400 flex items-center gap-2.5 sm:gap-3.5 group">
+        <a href="{{ route('properties.pg') }}" class="rnr-collection-card min-w-0 bg-white rounded-2xl p-3 sm:p-4 border border-slate-200 shadow-lg hover:border-emerald-400 flex items-center gap-2.5 sm:gap-3.5 group">
             <span class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 10h18M5 6h14a2 2 0 0 1 2 2v11H3V8a2 2 0 0 1 2-2z"/></svg>
             </span>
-            <div class="min-w-0">
-                <div class="font-bold text-[13.5px] sm:text-[15px] text-rnr-dark leading-snug">Ready to Move</div>
-                <div class="text-[11px] sm:text-xs text-slate-500 truncate">Immediate Possession</div>
+            <div class="min-w-0 w-full">
+                <div class="rnr-collection-title font-bold text-[13.5px] sm:text-[15px] text-rnr-dark leading-snug">PG &amp; Co-living</div>
+                <div class="rnr-collection-sub text-[11px] sm:text-xs text-slate-500 truncate">Shared &amp; Private &bull; {{ $pgCount ?? 0 }} Picks</div>
             </div>
         </a>
 
-        <a href="{{ route('properties.index', ['max_price' => 10000000]) }}" class="rnr-collection-card min-w-0 col-span-2 sm:col-span-1 bg-white rounded-2xl p-3 sm:p-4 border border-slate-200 shadow-lg hover:border-rose-400 flex items-center gap-2.5 sm:gap-3.5 group">
-            <span class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0 group-hover:bg-rose-600 group-hover:text-white transition">
-                <span class="font-extrabold text-base">₹</span>
+        <a href="{{ route('member.properties.create') }}" style="background: #ffffff; border: 1.5px solid #f59e0b;" class="rnr-collection-card min-w-0 col-span-2 sm:col-span-1 rounded-2xl p-3 sm:p-4 shadow-lg flex items-center gap-2.5 sm:gap-3.5 group">
+            <span style="background: #fbbf24; color: #09121d;" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center shrink-0 font-extrabold text-lg">
+                +
             </span>
-            <div class="min-w-0">
-                <div class="font-bold text-[13.5px] sm:text-[15px] text-rnr-dark leading-snug">Under ₹1 Crore</div>
-                <div class="text-[11px] sm:text-xs text-slate-500 truncate">High-Growth Entry Picks</div>
+            <div class="min-w-0 w-full">
+                <div class="rnr-collection-title font-extrabold text-[13.5px] sm:text-[15px] text-rnr-dark leading-snug">Post Property FREE</div>
+                <div class="rnr-collection-sub text-[11px] sm:text-xs text-amber-700 font-semibold truncate">Rent, Sell ya PG &bull; ₹0 Fee</div>
             </div>
         </a>
     </div>
 </section>
+
+<!-- DYNAMIC TOP NEARBY LATEST PROPERTIES SLOT (Populated automatically when Location/Recommendations enabled) -->
+<div id="rnrNearbyTopSlot"></div>
 
 <!-- 3. 99ACRES STYLE "EXPLORE TOP CITIES" -->
 <section class="max-w-7xl mx-auto px-3.5 sm:px-4 mb-14 sm:mb-16 rnr-scroll-pop">
@@ -219,7 +249,7 @@
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
         @foreach($cities as $city)
         <a href="{{ route('properties.city', $city->slug) }}" class="rnr-city-card group relative h-44 sm:h-52 rounded-2xl overflow-hidden shadow-md border border-slate-200 block">
-            <img src="{{ asset($city->image ?: 'uploads/properties/luxury_highrise_towers.jpg') }}" alt="{{ $city->name }}" class="w-full h-full object-cover group-hover:scale-110 transition duration-500" loading="lazy" decoding="async">
+            <img src="{{ asset($city->image ?: 'uploads/properties/luxury_highrise_towers.webp') }}" alt="{{ $city->name }}" class="w-full h-full object-cover group-hover:scale-110 transition duration-500" loading="lazy" decoding="async">
             <div class="rnr-shimmer"></div>
             <div class="absolute inset-0 bg-gradient-to-t from-rnr-navy/95 via-rnr-navy/35 to-transparent"></div>
             <div class="absolute bottom-3.5 left-3.5 right-3.5 sm:bottom-4 sm:left-4 sm:right-4 text-white">
@@ -247,7 +277,8 @@
         <button onclick="filterPortfolio('all', this)" class="pf-tab-btn px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-[15px] font-bold bg-rnr-dark text-white shadow transition">All Featured</button>
         <button onclick="filterPortfolio('commercial', this)" class="pf-tab-btn px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-[15px] font-semibold text-slate-600 hover:text-rnr-dark transition">Commercial</button>
         <button onclick="filterPortfolio('residential', this)" class="pf-tab-btn px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-[15px] font-semibold text-slate-600 hover:text-rnr-dark transition">Residential</button>
-        <button onclick="filterPortfolio('studio', this)" class="pf-tab-btn px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-[15px] font-semibold text-slate-600 hover:text-rnr-dark transition">Studio Suites</button>
+        <button onclick="filterPortfolio('rent', this)" class="pf-tab-btn px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-[15px] font-semibold text-slate-600 hover:text-rnr-dark transition">For Rent</button>
+        <button onclick="filterPortfolio('pg', this)" class="pf-tab-btn px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-[15px] font-semibold text-slate-600 hover:text-rnr-dark transition">PG / Co-living</button>
         <button onclick="filterPortfolio('noida', this)" class="pf-tab-btn px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-[15px] font-semibold text-slate-600 hover:text-rnr-dark transition">Noida</button>
         <button onclick="filterPortfolio('gurugram', this)" class="pf-tab-btn px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-[15px] font-semibold text-slate-600 hover:text-rnr-dark transition">Gurugram</button>
     </div>
@@ -316,40 +347,8 @@
     </div>
 </section>
 
-<!-- 6. LATEST MARKET INSIGHTS (BLOGS) -->
-@if($latestPosts->count() > 0)
-<section class="max-w-7xl mx-auto px-4 mb-16 rnr-scroll-pop">
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
-        <div>
-            <span class="text-sm font-bold uppercase tracking-widest text-rnr-teal">Knowledge Centre</span>
-            <h2 class="text-3xl sm:text-4xl font-extrabold text-rnr-dark mt-1">Latest Real Estate Insights</h2>
-        </div>
-        <a href="{{ route('blog.index') }}" class="text-base font-bold text-rnr-teal hover:text-rnr-dark">Read All Articles &rarr;</a>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        @foreach($latestPosts as $post)
-        <article class="rnr-card bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col shadow-sm">
-            <a href="{{ route('blog.show', $post->slug) }}" class="relative h-48 overflow-hidden block bg-slate-100">
-                <img src="{{ asset($post->featured_image ?: 'uploads/blog/blog-01.jpg') }}" alt="{{ $post->title }}" class="rnr-card-img w-full h-full object-cover" loading="lazy" decoding="async">
-                <div class="rnr-shimmer"></div>
-            </a>
-            <div class="p-5 flex flex-col flex-1">
-                <div class="flex items-center justify-between text-xs text-slate-500 mb-2">
-                    <span class="font-bold text-rnr-teal uppercase">{{ $post->category }}</span>
-                    <span>{{ $post->published_at?->format('M d, Y') }}</span>
-                </div>
-                <h3 class="font-bold text-lg text-rnr-dark leading-snug mb-2 line-clamp-2 hover:text-rnr-teal transition">
-                    <a href="{{ route('blog.show', $post->slug) }}">{{ $post->title }}</a>
-                </h3>
-                <p class="text-[15px] text-slate-600 line-clamp-2 mb-4 flex-1 leading-relaxed">{{ $post->excerpt }}</p>
-                <a href="{{ route('blog.show', $post->slug) }}" class="text-sm font-bold text-rnr-dark hover:text-cyan-600 transition">Read Research Note &rarr;</a>
-            </div>
-        </article>
-        @endforeach
-    </div>
-</section>
-@endif
+<!-- PERSONALIZED DISCOVERY CONTAINER -->
+<div id="rnrRecommendationsBottomSlot"></div>
 
 @push('scripts')
 <script>
@@ -512,7 +511,8 @@ function filterPortfolio(filter, btn) {
         const cat = card.getAttribute('data-category');
         const city = card.getAttribute('data-city');
         const studio = card.getAttribute('data-studio');
-        const show = filter === 'all' || cat === filter || city === filter || (filter === 'studio' && studio === '1');
+        const purpose = card.getAttribute('data-purpose');
+        const show = filter === 'all' || cat === filter || city === filter || purpose === filter || (filter === 'studio' && studio === '1');
         card.style.display = show ? 'flex' : 'none';
     });
 }

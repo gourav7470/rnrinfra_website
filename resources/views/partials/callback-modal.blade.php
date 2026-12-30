@@ -10,6 +10,9 @@
         <form id="rnrModalForm" class="space-y-3.5">
             <input type="hidden" id="cbPropertyId" value="">
             <input type="hidden" id="cbCity" value="">
+            <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;opacity:0;">
+                <label>Website <input type="text" id="cbWebsite" value="" tabindex="-1" autocomplete="off"></label>
+            </div>
             <div>
                 <label class="block text-sm font-semibold text-slate-700 mb-1">Your Name *</label>
                 <input type="text" id="cbName" required placeholder="e.g. Rohit Sharma" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base focus:border-cyan-500 outline-none">
@@ -34,6 +37,7 @@
             </button>
         </form>
 
+        <div id="cbErrorBox" class="hidden mt-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold"></div>
         <div id="cbSuccessBox" class="hidden mt-4 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs leading-relaxed"></div>
     </div>
 </div>
@@ -57,6 +61,7 @@ window.openCallbackModal = function(propId = '', propTitle = '', city = '') {
     document.getElementById('cbPropertyId').value = propId || '';
     document.getElementById('cbCity').value = city || '';
     document.getElementById('cbModalHeading').textContent = propTitle ? 'Enquire: ' + propTitle : 'Request VIP Price Sheet & Callback';
+    document.getElementById('cbErrorBox').classList.add('hidden');
     document.getElementById('cbSuccessBox').classList.add('hidden');
     document.getElementById('rnrCallbackModal').classList.remove('hidden');
 };
@@ -66,12 +71,15 @@ window.closeCallbackModal = function() {
 document.getElementById('rnrModalForm')?.addEventListener('submit', async function(e) {
     e.preventDefault();
     const box = document.getElementById('cbSuccessBox');
+    const errBox = document.getElementById('cbErrorBox');
+    errBox.classList.add('hidden');
     const payload = {
         property_id: document.getElementById('cbPropertyId').value || null,
         city: document.getElementById('cbCity').value || null,
         name: document.getElementById('cbName').value.trim(),
         phone: document.getElementById('cbPhone').value.trim(),
         budget: document.getElementById('cbBudget').value || null,
+        _hp_website: document.getElementById('cbWebsite')?.value || '',
         source: 'callback_modal'
     };
     const res = await fetch("{{ route('inquiries.store') }}", {
@@ -84,7 +92,14 @@ document.getElementById('rnrModalForm')?.addEventListener('submit', async functi
         body: JSON.stringify(payload)
     });
     const data = await res.json();
+    if (!res.ok || !data.ok) {
+        const firstErr = data.errors ? Object.values(data.errors).flat()[0] : (data.message || 'Please enter valid details without HTML or links.');
+        errBox.textContent = firstErr;
+        errBox.classList.remove('hidden');
+        return;
+    }
     if (data.ok) {
+        if(data.analytics_event_id)document.dispatchEvent(new CustomEvent('rnr:lead-confirmed',{detail:{event_id:data.analytics_event_id}}));
         box.innerHTML = `<strong>&#10003; ${data.message}</strong><br><a href="${data.whatsapp_url}" target="_blank" class="inline-block mt-2 px-3 py-1.5 rounded-lg bg-[#25d366] text-white font-bold">Open Instant WhatsApp Chat &rarr;</a>`;
         box.classList.remove('hidden');
         this.reset();

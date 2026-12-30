@@ -18,6 +18,7 @@
         body { font-family: 'Poppins', system-ui, sans-serif; font-size: 1rem; overflow-x: clip; }
         .rnr-admin-nav > a { font-size: 16px; }
         @media (min-width: 1280px) { .rnr-admin-nav > a { font-size: 17px; } }
+        .rnr-admin-subnav a { font-size: 14.5px; }
         .rnr-admin-heading { font-size: 20px; }
         @media (min-width: 640px) { .rnr-admin-heading { font-size: 22px; } }
         #adminDesktopSidebar { width: 16rem; }

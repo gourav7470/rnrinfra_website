@@ -14,12 +14,16 @@ class CityController extends Controller
     public function index()
     {
         $cities = City::withCount('properties')->orderBy('sort_order')->get();
+
         return view('admin.cities.index', compact('cities'));
     }
 
     public function store(Request $request)
     {
         $data = $request->validate([
+            'country' => ['nullable', 'string', 'max:100'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90', 'required_with:longitude'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180', 'required_with:latitude'],
             'name' => ['required', 'string', 'max:100'],
             'state' => ['nullable', 'string', 'max:100'],
             'tagline' => ['nullable', 'string', 'max:255'],
@@ -34,6 +38,7 @@ class CityController extends Controller
         }
 
         City::create([
+            'country' => $data['country'] ?? 'India', 'latitude' => $data['latitude'] ?? null, 'longitude' => $data['longitude'] ?? null,
             'name' => $data['name'],
             'slug' => $slug,
             'state' => $data['state'] ?? null,
@@ -51,6 +56,9 @@ class CityController extends Controller
     public function update(Request $request, City $city)
     {
         $data = $request->validate([
+            'country' => ['nullable', 'string', 'max:100'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90', 'required_with:longitude'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180', 'required_with:latitude'],
             'name' => ['required', 'string', 'max:100'],
             'state' => ['nullable', 'string', 'max:100'],
             'tagline' => ['nullable', 'string', 'max:255'],
@@ -65,6 +73,7 @@ class CityController extends Controller
         }
 
         $city->update([
+            'country' => $data['country'] ?? $city->country ?? 'India', 'latitude' => $data['latitude'] ?? $city->latitude, 'longitude' => $data['longitude'] ?? $city->longitude,
             'name' => $data['name'],
             'slug' => $slug,
             'state' => $data['state'] ?? null,
@@ -87,19 +96,15 @@ class CityController extends Controller
             $slug = "{$base}-{$i}";
             $i++;
         }
+
         return $slug;
     }
 
     private function saveCityImage($file, string $slug): string
     {
         $dest = public_path('uploads/cities');
-        if (!is_dir($dest)) {
-            mkdir($dest, 0755, true);
-        }
-        $ext = strtolower($file->getClientOriginalExtension() ?: 'jpg');
-        $name = time().'_'.Str::random(4).'_'.$slug.'.'.$ext;
-        $file->move($dest, $name);
-        ImageOptimizer::optimizeUploadedImage($dest . DIRECTORY_SEPARATOR . $name, 1024, 80);
+        $name = ImageOptimizer::saveUploadedAsWebp($file, $dest, $slug, 1024, 80);
+
         return "uploads/cities/{$name}";
     }
 
@@ -110,6 +115,7 @@ class CityController extends Controller
         }
         $city->delete();
         PortalCache::flushPublic();
+
         return back()->with('success', 'City removed.');
     }
 }

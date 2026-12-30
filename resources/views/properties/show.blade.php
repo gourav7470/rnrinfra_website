@@ -5,11 +5,15 @@
 
 @section('content')
 @php
-    $waNumber = preg_replace('/\D+/', '', $siteSettings['whatsapp_number'] ?? '917011830509');
-    $callPhone = $siteSettings['calling_phone'] ?? '+91 7011830509';
+    $rawPhone = $property->contact_phone ?: ($siteSettings['whatsapp_number'] ?? '917011830509');
+    $waNumber = preg_replace('/\D+/', '', $rawPhone);
+    if (strlen($waNumber) === 10) {
+        $waNumber = '91' . $waNumber;
+    }
+    $callPhone = $property->contact_phone ?: ($siteSettings['calling_phone'] ?? '+91 7011830509');
     $galleryUrls = $property->images->pluck('image_path')->map(fn($p) => asset($p))->values();
     if ($galleryUrls->isEmpty()) {
-        $galleryUrls = collect([asset($property->featured_image ?: 'uploads/properties/luxury_highrise_towers.jpg')]);
+        $galleryUrls = collect([asset($property->featured_image ?: 'uploads/properties/luxury_highrise_towers.webp')]);
     }
 @endphp
 
@@ -39,6 +43,16 @@
                     <span class="bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold px-3.5 py-1 rounded-full">
                         {{ $property->possession_status }}
                     </span>
+                    @if($property->furnishing)
+                    <span class="bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold px-3.5 py-1 rounded-full">
+                        {{ $property->furnishing }}
+                    </span>
+                    @endif
+                    @if($property->listed_by === 'owner')
+                    <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-3.5 py-1 rounded-full">
+                        Owner Direct • Zero Brokerage
+                    </span>
+                    @endif
                 </div>
                 <h1 class="text-2xl sm:text-4xl font-extrabold text-rnr-dark leading-tight mb-2 break-words">{{ $property->title }}</h1>
                 <p class="text-sm sm:text-base text-slate-600 flex items-start gap-1.5 break-words">
@@ -194,10 +208,10 @@
         <aside class="lg:col-span-4 min-w-0 lg:sticky lg:top-24">
             <div class="bg-gradient-to-br from-rnr-navy via-rnr-dark to-rnr-slate text-white rounded-2xl p-5 sm:p-6 shadow-2xl border border-cyan-500/30">
                 <span class="inline-block bg-cyan-500/15 text-cyan-300 border border-cyan-500/35 text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full mb-3">
-                    Verified Direct Allotment
+                    {{ $property->listed_by === 'owner' ? 'Owner Direct Listing' : 'Verified Direct Allotment' }}
                 </span>
-                <h3 class="text-xl font-extrabold mb-1">Book Site Visit &amp; Price Sheet</h3>
-                <p class="text-sm text-slate-300 mb-4">Direct developer inventory &amp; zero brokerage charges.</p>
+                <h3 class="text-xl font-extrabold mb-1">{{ in_array($property->listing_status, ['for_rent', 'pg'], true) ? 'Schedule Visit & Connect' : 'Book Site Visit & Price Sheet' }}</h3>
+                <p class="text-sm text-slate-300 mb-4">{{ $property->contact_name ? 'Contact: '.$property->contact_name.' • Zero brokerage charges.' : 'Direct developer inventory & zero brokerage charges.' }}</p>
 
                 <div class="bg-white/5 border border-white/10 rounded-xl p-4 text-center mb-5">
                     <div class="text-xs uppercase tracking-wider text-slate-400 font-bold">Starting Investment</div>
@@ -213,20 +227,29 @@
                     </div>
                 @endif
 
+                @if($errors->any())
+                    <div class="mb-4 p-3 rounded-xl bg-rose-500/20 border border-rose-400/40 text-rose-100 text-xs">
+                        {{ $errors->first() }}
+                    </div>
+                @endif
+
                 <form action="{{ route('inquiries.store') }}" method="POST" class="space-y-3 mb-4">
                     @csrf
                     <input type="hidden" name="property_id" value="{{ $property->id }}">
                     <input type="hidden" name="city" value="{{ $property->city?->name }}">
                     <input type="hidden" name="source" value="property_detail">
+                    <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;opacity:0;">
+                        <label>Website <input type="text" name="_hp_website" value="" tabindex="-1" autocomplete="off"></label>
+                    </div>
 
-                    <input type="text" name="name" required placeholder="Your Full Name *"
+                    <input type="text" name="name" value="{{ old('name') }}" required placeholder="Your Full Name *"
                            class="w-full px-3.5 py-2.5 rounded-xl bg-rnr-navy/80 border border-white/15 text-white text-sm placeholder:text-slate-400 focus:border-cyan-400 outline-none">
-                    <input type="tel" name="phone" required placeholder="WhatsApp / Mobile Number *"
+                    <input type="tel" name="phone" value="{{ old('phone') }}" required placeholder="WhatsApp / Mobile Number *"
                            class="w-full px-3.5 py-2.5 rounded-xl bg-rnr-navy/80 border border-white/15 text-white text-sm placeholder:text-slate-400 focus:border-cyan-400 outline-none">
-                    <input type="email" name="email" placeholder="Email Address (Optional)"
+                    <input type="email" name="email" value="{{ old('email') }}" placeholder="Email Address (Optional)"
                            class="w-full px-3.5 py-2.5 rounded-xl bg-rnr-navy/80 border border-white/15 text-white text-sm placeholder:text-slate-400 focus:border-cyan-400 outline-none">
                     <textarea name="message" rows="2" placeholder="Unit size / payment plan query..."
-                              class="w-full px-3.5 py-2.5 rounded-xl bg-rnr-navy/80 border border-white/15 text-white text-sm placeholder:text-slate-400 focus:border-cyan-400 outline-none"></textarea>
+                              class="w-full px-3.5 py-2.5 rounded-xl bg-rnr-navy/80 border border-white/15 text-white text-sm placeholder:text-slate-400 focus:border-cyan-400 outline-none">{{ old('message') }}</textarea>
 
                     <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-600 hover:from-cyan-400 hover:to-teal-500 text-white font-bold text-sm shadow-lg shadow-cyan-500/25 transition">
                         Request Brochure &amp; Callback &rarr;

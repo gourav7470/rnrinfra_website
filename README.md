@@ -1,5 +1,7 @@
 # RNR Infra — Real Estate Investment Advisory & Property Portal
 
+> **Analytics upgrade:** Setup, API, privacy, testing and explicit-approval deployment instructions are in [docs/analytics.md](docs/analytics.md), [docs/analytics-api.md](docs/analytics-api.md), and [docs/analytics-deployment.md](docs/analytics-deployment.md). Production must never be seeded. New modules default off.
+
 A full-stack **Laravel 12** real estate portal and custom admin CRM built for **RNR Infra**, featuring property search across Commercial, Residential, and Studio Apartments, multi-city listings, photo & video walkthrough galleries, WhatsApp-integrated lead capture, research/blog CMS, and role-based Admin & Staff management.
 
 ---
@@ -142,16 +144,15 @@ npm run build
 This repository includes [`.cpanel.yml`](.cpanel.yml) and a root [`.htaccess`](.htaccess) configured for single-folder cPanel deployment into `$HOME/public_html`:
 
 - **Root `.htaccess`:** Forwards incoming web requests to `public/` while blocking direct HTTP access to dotfiles (`.env`, `.git`, `.cpanel.yml`) and internal Laravel directories (`app/`, `bootstrap/`, `config/`, `database/`, `resources/`, `routes/`, `storage/`, `tests/`, `vendor/`), while allowing `.well-known/` for cPanel AutoSSL.
-- **`.cpanel.yml`:** Syncs the repository into `$HOME/public_html` (preserving `.env`, `storage/` runtime files, `vendor/`, and existing uploaded media), ensures writable `storage/` and `bootstrap/cache/` permissions, runs `composer install --no-dev --optimize-autoloader --no-interaction` if Composer is installed on cPanel, and runs `php artisan config:cache`, `view:cache`, and `migrate --force` once `.env` and `vendor/` exist.
+- **`.cpanel.yml`:** Syncs the repository into `$HOME/public_html` (preserving `.env`, `storage/` runtime files, `vendor/`, and existing uploaded media), ensures writable `storage/` and `bootstrap/cache/` permissions, runs `composer install --no-dev --optimize-autoloader --no-interaction` if Composer is installed on cPanel, and runs `php artisan config:cache` and `view:cache` once `.env` and `vendor/` exist. Migrations require separate explicit approval; automatic migration and seeding are disabled.
 
 ### First-Time cPanel Setup Steps
 1. In **cPanel » Git™ Version Control**, create/clone `https://github.com/gourav7470/rnrinfra_website.git` (for example in `/home/<user>/repositories/rnrinfra_website`) and click **Update from Remote** -> **Deploy HEAD Commit**.
 2. In `$HOME/public_html`, create `.env` (copied from `.env.example`), set `APP_NAME="RNR Infra"`, `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, `APP_KEY` (`php artisan key:generate` or `php artisan key:generate --show`), and your cPanel MySQL database credentials.
 3. If your cPanel server does not provide Composer CLI, upload `vendor/` (generated via `composer install --no-dev --optimize-autoloader`) into `$HOME/public_html/vendor/`.
-4. Run database migrations & initial seed once (via cPanel Terminal/SSH or phpMyAdmin import, or click **Deploy HEAD Commit** again for migrations after `.env` is saved):
+4. Follow the backup, staging and approval checklist in `docs/analytics-deployment.md` before running reviewed production migrations manually. Never run demo seeders on production:
    ```bash
    php artisan migrate --force
-   php artisan db:seed --force
    ```
 
 ---
@@ -160,7 +161,7 @@ This repository includes [`.cpanel.yml`](.cpanel.yml) and a root [`.htaccess`](.
 
 - **Admin Login URL:** `http://127.0.0.1:8000/admin/login`
 - **Email:** `admin@rnrinfra.in`
-- **Password:** `RnrAdmin@2026`
+- **Password:** Development fixtures only; provision production admin credentials securely and do not publish them.
 
 > Change the default password immediately before deploying to a live/production environment.
 
@@ -168,7 +169,7 @@ This repository includes [`.cpanel.yml`](.cpanel.yml) and a root [`.htaccess`](.
 
 ## Running Tests
 
-`phpunit.xml` is configured to run feature tests against MySQL (`DB_DATABASE=rnrinfra_db`, `DB_USERNAME=root`, `DB_PASSWORD=mysql`) using `DatabaseTransactions` so existing seeded data is rolled back after each test. Ensure the database is migrated and seeded first, then run:
+`phpunit.xml` forces feature tests to isolated SQLite `:memory:` with `RefreshDatabase`; development fixtures are seeded only in that isolated database. The application database is not used. Run:
 
 ```bash
 php artisan test

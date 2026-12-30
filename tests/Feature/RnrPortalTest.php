@@ -5,13 +5,10 @@ namespace Tests\Feature;
 use App\Models\City;
 use App\Models\Property;
 use App\Models\User;
-use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
 class RnrPortalTest extends TestCase
 {
-    use DatabaseTransactions;
-
     public function test_public_pages_render_successfully(): void
     {
         $urls = [
@@ -30,6 +27,8 @@ class RnrPortalTest extends TestCase
             '/due-diligence-process',
             '/why-commercial-real-estate',
             '/knowledge-centre',
+            '/privacy-policy',
+            '/terms-and-conditions',
             '/careers',
             '/blog',
             '/contact-us',
@@ -41,6 +40,12 @@ class RnrPortalTest extends TestCase
             $resp->assertStatus(200);
         }
 
+        // Legal shortcut redirects and content assertions
+        $this->get('/privacy')->assertRedirect('/privacy-policy');
+        $this->get('/terms')->assertRedirect('/terms-and-conditions');
+        $this->get('/privacy-policy')->assertStatus(200)->assertSee('Privacy Policy');
+        $this->get('/terms-and-conditions')->assertStatus(200)->assertSee('Terms &amp; Conditions', false);
+
         // Legacy redirects work cleanly
         $this->get('/sector-67-gurugram')->assertRedirect('/property/elan-town-centre-sector-67-gurugram');
         $this->get('/sector-72-noida-2')->assertRedirect('/property/m3m-the-line-sector-72-noida');
@@ -48,6 +53,8 @@ class RnrPortalTest extends TestCase
         $this->get('/')->assertStatus(200)
             ->assertSee('FIND THE BEST PROPERTIES HERE!')
             ->assertSee('Your Trusted Real Estate Partner')
+            ->assertSee(route('page.privacy'), false)
+            ->assertSee(route('page.terms'), false)
             ->assertDontSee('FIND VERIFIED COMMERCIAL & LUXURY PROPERTIES')
             ->assertDontSee('RERA-Verified Direct Developer Desk')
             ->assertDontSee('RERA Verified');
@@ -130,10 +137,10 @@ class RnrPortalTest extends TestCase
         $this->actingAs($admin)->get('/admin')->assertStatus(200)->assertSee('RNR Infra Dashboard Overview');
         $this->actingAs($admin)->get('/admin/properties')->assertStatus(200);
         $this->actingAs($admin)->get('/admin/properties/create')
-             ->assertStatus(200)
-             ->assertSee('Save & Publish Property')
-             ->assertDontSee('Save & Add Another Property')
-             ->assertDontSee('Update & Add New Property');
+            ->assertStatus(200)
+            ->assertSee('Save & Publish Property')
+            ->assertDontSee('Save & Add Another Property')
+            ->assertDontSee('Update & Add New Property');
         $this->actingAs($admin)->get('/admin/inquiries')->assertStatus(200);
         $this->actingAs($admin)->get('/admin/subscribers')->assertStatus(200);
         $this->actingAs($admin)->get('/admin/posts')->assertStatus(200);
@@ -155,12 +162,12 @@ class RnrPortalTest extends TestCase
 
         $created = Property::where('title', 'Test M3M New Tower Sector 128')->firstOrFail();
         $createResp->assertRedirect(route('admin.properties.edit', $created))
-                   ->assertSessionHas('success', 'New property "Test M3M New Tower Sector 128" submitted and published successfully!');
+            ->assertSessionHas('success', 'New property "Test M3M New Tower Sector 128" submitted and published successfully!');
 
         $this->actingAs($admin)->get(route('admin.properties.edit', $created))
-             ->assertStatus(200)
-             ->assertSee('Update Property Changes')
-             ->assertDontSee('Update & Add New Property');
+            ->assertStatus(200)
+            ->assertSee('Update Property Changes')
+            ->assertDontSee('Update & Add New Property');
 
         $this->assertSame(9000000, $created->price_numeric);
 
@@ -173,10 +180,10 @@ class RnrPortalTest extends TestCase
             'price_numeric' => '9500000',
             'is_active' => 1,
         ])->assertRedirect(route('admin.properties.edit', $created))
-          ->assertSessionHas('success', 'Property "Test M3M New Tower Sector 128 Updated" details updated successfully!');
+            ->assertSessionHas('success', 'Property "Test M3M New Tower Sector 128 Updated" details updated successfully!');
 
         $this->actingAs($admin)->post(route('admin.properties.toggle-active', $created))
-             ->assertRedirect();
+            ->assertRedirect();
         $this->assertFalse($created->fresh()->is_active);
     }
 
@@ -186,12 +193,12 @@ class RnrPortalTest extends TestCase
 
         // Admin can open Team & Permissions section
         $this->actingAs($admin)->get('/admin/staff')
-             ->assertStatus(200)
-             ->assertSee('Admin & Staff Permissions');
+            ->assertStatus(200)
+            ->assertSee('Admin & Staff Permissions');
 
         $this->actingAs($admin)->get('/admin/staff/create')
-             ->assertStatus(200)
-             ->assertSee('Section & Action Permissions');
+            ->assertStatus(200)
+            ->assertSee('Section & Action Permissions');
 
         // Create a Staff account with only Inquiries & Properties access (no Settings, no Staff, no Delete, no Export)
         $this->actingAs($admin)->post('/admin/staff', [
@@ -205,7 +212,7 @@ class RnrPortalTest extends TestCase
             'password' => 'StaffPass@123',
             'password_confirmation' => 'StaffPass@123',
         ])->assertRedirect('/admin/staff')
-          ->assertSessionHas('success');
+            ->assertSessionHas('success');
 
         $staff = User::where('email', 'riya.staff@rnrinfra.in')->firstOrFail();
         $this->assertFalse((bool) $staff->is_admin);
@@ -220,10 +227,10 @@ class RnrPortalTest extends TestCase
 
         // Allowed routes succeed and disallowed nav links stay hidden
         $this->actingAs($staff)->get('/admin')
-             ->assertStatus(200)
-             ->assertSee('Riya Sales')
-             ->assertDontSee('Site Settings (WA/Addr)')
-             ->assertDontSee('Admin & Staff');
+            ->assertStatus(200)
+            ->assertSee('Riya Sales')
+            ->assertDontSee('Site Settings (WA/Addr)')
+            ->assertDontSee('Admin & Staff');
         $this->actingAs($staff)->get('/admin/properties')->assertStatus(200);
         $this->actingAs($staff)->get('/admin/inquiries')->assertStatus(200);
 
@@ -234,7 +241,7 @@ class RnrPortalTest extends TestCase
 
         $sampleProperty = Property::firstOrFail();
         $this->actingAs($staff)->delete(route('admin.properties.destroy', $sampleProperty))
-             ->assertStatus(403);
+            ->assertStatus(403);
 
         // Admin grants Export CSV permission and updates role/designation
         $this->actingAs($admin)->put(route('admin.staff.update', $staff), [
@@ -245,24 +252,24 @@ class RnrPortalTest extends TestCase
             'is_active' => 1,
             'permissions' => ['inquiries', 'properties', 'can_export'],
         ])->assertRedirect('/admin/staff')
-          ->assertSessionHas('success');
+            ->assertSessionHas('success');
 
         $this->assertTrue($staff->fresh()->hasPermission('can_export'));
 
         // Admin disables staff account -> staff session is rejected back to login
         $this->actingAs($admin)->post(route('admin.staff.toggle-status', $staff))
-             ->assertRedirect();
+            ->assertRedirect();
         $this->assertFalse($staff->fresh()->is_active);
 
         $this->actingAs($staff->fresh())->get('/admin')->assertRedirect('/admin/login');
 
         // Admin cannot disable or delete themselves
         $this->actingAs($admin)->post(route('admin.staff.toggle-status', $admin))
-             ->assertRedirect()
-             ->assertSessionHas('error');
+            ->assertRedirect()
+            ->assertSessionHas('error');
         $this->actingAs($admin)->delete(route('admin.staff.destroy', $admin))
-             ->assertRedirect()
-             ->assertSessionHas('error');
+            ->assertRedirect()
+            ->assertSessionHas('error');
 
         // Regular non-admin/non-staff user cannot enter admin panel
         $regularUser = User::factory()->create(['is_admin' => false, 'role' => 'user']);

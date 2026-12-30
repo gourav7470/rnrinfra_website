@@ -131,6 +131,9 @@
 
         <form action="{{ route('careers.apply') }}" method="POST" enctype="multipart/form-data" class="space-y-5 text-base">
             @csrf
+            <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;opacity:0;">
+                <label>Website <input type="text" name="_hp_website" value="" tabindex="-1" autocomplete="off"></label>
+            </div>
 
             <div class="grid sm:grid-cols-2 gap-5">
                 <div>

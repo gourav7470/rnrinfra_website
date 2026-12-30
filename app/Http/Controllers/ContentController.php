@@ -7,6 +7,7 @@ use App\Models\JobApplication;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\Property;
+use App\Support\SpamGuard;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -39,10 +40,28 @@ class ContentController extends Controller
 
     public function applyCareer(Request $request)
     {
+        if (SpamGuard::hasHoneypotTriggered($request)) {
+            return back()->withErrors(['full_name' => 'Automated submission could not be accepted.'])->withInput();
+        }
+
         $validated = $request->validate([
-            'full_name' => ['required', 'string', 'max:120'],
+            'full_name' => [
+                'required', 'string', 'max:120',
+                function ($attribute, $value, $fail) {
+                    if (SpamGuard::containsHtmlOrUrl($value)) {
+                        $fail('Please enter your real full name without HTML or links.');
+                    }
+                },
+            ],
             'email' => ['required', 'email', 'max:150'],
-            'phone' => ['required', 'string', 'max:40'],
+            'phone' => [
+                'required', 'string', 'max:40',
+                function ($attribute, $value, $fail) {
+                    if (!SpamGuard::hasValidPhoneDigits((string) $value)) {
+                        $fail('Please enter a valid 8 to 15 digit mobile number.');
+                    }
+                },
+            ],
             'career_job_id' => [
                 'required',
                 function ($attribute, $value, $fail) {
@@ -51,11 +70,25 @@ class ContentController extends Controller
                     }
                 },
             ],
-            'other_position' => ['nullable', 'string', 'max:150'],
+            'other_position' => [
+                'nullable', 'string', 'max:150',
+                function ($attribute, $value, $fail) {
+                    if (SpamGuard::containsHtmlOrUrl((string) $value)) {
+                        $fail('HTML tags and website links are not allowed in position title.');
+                    }
+                },
+            ],
             'experience' => ['required', 'string', 'max:80'],
             'current_company' => ['nullable', 'string', 'max:150'],
             'resume' => ['required', 'file', 'mimes:pdf,doc,docx', 'max:5120'],
-            'cover_letter' => ['nullable', 'string', 'max:3000'],
+            'cover_letter' => [
+                'nullable', 'string', 'max:3000',
+                function ($attribute, $value, $fail) {
+                    if (SpamGuard::containsHtmlOrUrl((string) $value)) {
+                        $fail('Links or HTML tags are not permitted in the cover letter.');
+                    }
+                },
+            ],
         ], [
             'career_job_id.required' => 'Please select a position applied for.',
             'resume.required' => 'Please upload your resume (PDF, DOC, or DOCX up to 5MB).',
@@ -76,14 +109,14 @@ class ContentController extends Controller
         JobApplication::create([
             'career_job_id' => $job?->id,
             'position_title' => $positionLabel,
-            'full_name' => $validated['full_name'],
-            'email' => $validated['email'],
-            'phone' => $validated['phone'],
-            'experience' => $validated['experience'],
-            'current_company' => $validated['current_company'] ?? null,
+            'full_name' => SpamGuard::sanitizePlainText($validated['full_name']) ?? $validated['full_name'],
+            'email' => SpamGuard::sanitizePlainText($validated['email']) ?? $validated['email'],
+            'phone' => SpamGuard::sanitizePlainText($validated['phone']) ?? $validated['phone'],
+            'experience' => SpamGuard::sanitizePlainText($validated['experience']) ?? $validated['experience'],
+            'current_company' => SpamGuard::sanitizePlainText($validated['current_company'] ?? null),
             'resume_path' => $storedPath,
             'resume_original_name' => $file->getClientOriginalName(),
-            'cover_letter' => $validated['cover_letter'] ?? null,
+            'cover_letter' => SpamGuard::sanitizeMultilineText($validated['cover_letter'] ?? null),
             'status' => 'new',
         ]);
 

@@ -13,7 +13,10 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     public const ROLE_ADMIN = 'admin';
+
     public const ROLE_STAFF = 'staff';
+
+    public const ROLE_USER = 'user';
 
     /**
      * The attributes that are mass assignable.
@@ -66,6 +69,7 @@ class User extends Authenticatable
     public static function availablePermissions(): array
     {
         return [
+            'analytics' => ['label' => 'Website Analytics', 'desc' => 'Read anonymous website reports.', 'group' => 'modules'],
             'properties' => [
                 'label' => 'Properties Manager',
                 'desc' => 'View, add, edit, toggle featured/live status, and manage gallery photos.',
@@ -149,7 +153,7 @@ class User extends Authenticatable
 
     public function hasPermission(string $permission): bool
     {
-        if (!$this->canAccessAdminPanel()) {
+        if (! $this->canAccessAdminPanel()) {
             return false;
         }
 
@@ -173,6 +177,20 @@ class User extends Authenticatable
 
     public function roleLabel(): string
     {
-        return $this->isSuperAdmin() ? 'Admin' : 'Staff';
+        if ($this->isSuperAdmin()) {
+            return 'Admin';
+        }
+
+        return $this->role === self::ROLE_STAFF ? 'Staff' : 'Member';
+    }
+
+    public function properties(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Property::class, 'user_id')->orderByDesc('id');
+    }
+
+    public function propertyInquiries(): \Illuminate\Database\Eloquent\Relations\HasManyThrough
+    {
+        return $this->hasManyThrough(Inquiry::class, Property::class, 'user_id', 'property_id');
     }
 }

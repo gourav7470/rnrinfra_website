@@ -7,8 +7,8 @@ use App\Models\City;
 use App\Models\Property;
 use App\Models\PropertyImage;
 use App\Models\PropertyVideo;
-use App\Support\ImageOptimizer;
 use App\Support\PortalCache;
+use App\Support\PropertyAssetHelper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -16,7 +16,7 @@ class PropertyController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Property::with('city')->orderByDesc('id');
+        $query = Property::with(['city', 'owner'])->withCount('inquiries')->orderByDesc('id');
 
         if ($search = trim((string) $request->input('q'))) {
             $terms = array_values(array_filter(preg_split('/[\s,]+/', $search) ?: []));
@@ -25,6 +25,8 @@ class PropertyController extends Controller
                     $like = "%{$term}%";
                     $outer->where(fn ($q) => $q->where('title', 'like', $like)
                         ->orWhere('builder_name', 'like', $like)
+                        ->orWhere('contact_name', 'like', $like)
+                        ->orWhere('contact_phone', 'like', $like)
                         ->orWhere('locality', 'like', $like)
                         ->orWhere('category', 'like', $like)
                         ->orWhere('sub_type', 'like', $like)
@@ -34,6 +36,16 @@ class PropertyController extends Controller
         }
         if ($cityId = $request->input('city_id')) {
             $query->where('city_id', $cityId);
+        }
+        if ($userId = $request->input('user_id')) {
+            $query->where('user_id', (int) $userId);
+        }
+        if ($listedBy = $request->input('listed_by')) {
+            if ($listedBy === 'owner') {
+                $query->where(fn ($q) => $q->whereIn('listed_by', ['owner', 'agent'])->orWhereNotNull('user_id'));
+            } elseif ($listedBy === 'builder') {
+                $query->whereNull('user_id')->where('listed_by', 'builder');
+            }
         }
         if ($cat = $request->input('category')) {
             if ($cat === 'studio') {
@@ -52,14 +64,15 @@ class PropertyController extends Controller
     public function create()
     {
         $cities = City::orderBy('sort_order')->get();
-        $amenitiesPreset = $this->amenitiesPreset();
+        $amenitiesPreset = PropertyAssetHelper::amenitiesPreset();
+
         return view('admin.properties.form', [
             'property' => new Property([
                 'is_active' => true,
                 'is_rera_verified' => true,
                 'listing_status' => 'for_sale',
                 'category' => 'commercial',
-                'sort_order' => $this->nextTopSortOrder(),
+                'sort_order' => PropertyAssetHelper::nextTopSortOrder(),
             ]),
             'cities' => $cities,
             'amenitiesPreset' => $amenitiesPreset,
@@ -69,13 +82,13 @@ class PropertyController extends Controller
     public function store(Request $request)
     {
         $data = $this->validateProperty($request);
-        $data['sort_order'] = $data['sort_order'] ?? $this->nextTopSortOrder();
-        $baseSlug = !empty($data['slug']) ? Str::slug($data['slug']) : $data['title'];
-        $data['slug'] = $this->uniqueSlug($baseSlug);
+        $data['sort_order'] = $data['sort_order'] ?? PropertyAssetHelper::nextTopSortOrder();
+        $baseSlug = ! empty($data['slug']) ? Str::slug($data['slug']) : $data['title'];
+        $data['slug'] = PropertyAssetHelper::uniqueSlug($baseSlug);
 
         if ($request->hasFile('featured_image_file') && $request->file('featured_image_file')->isValid()) {
-            $data['featured_image'] = $this->saveUpload($request->file('featured_image_file'), 'properties');
-        } elseif (!empty($data['featured_image_url'])) {
+            $data['featured_image'] = PropertyAssetHelper::saveImageUpload($request->file('featured_image_file'), 'properties');
+        } elseif (! empty($data['featured_image_url'])) {
             $data['featured_image'] = $data['featured_image_url'];
         } else {
             $data['featured_image'] = 'uploads/properties/luxury_highrise_towers.jpg';
@@ -93,7 +106,7 @@ class PropertyController extends Controller
                 if ($file && $file->isValid()) {
                     PropertyImage::create([
                         'property_id' => $property->id,
-                        'image_path' => $this->saveUpload($file, 'properties'),
+                        'image_path' => PropertyAssetHelper::saveImageUpload($file, 'properties'),
                         'sort_order' => $idx + 1,
                     ]);
                 }
@@ -109,7 +122,7 @@ class PropertyController extends Controller
         PortalCache::flushPublic();
 
         if ($request->input('save_action') === 'add_another') {
-            return redirect()->route('admin.properties.create')->with('success', $msg . ' Ready to add the next property.');
+            return redirect()->route('admin.properties.create')->with('success', $msg.' Ready to add the next property.');
         }
 
         return redirect()->route('admin.properties.edit', $property)->with('success', $msg);
@@ -119,22 +132,23 @@ class PropertyController extends Controller
     {
         $property->load(['images', 'videos']);
         $cities = City::orderBy('sort_order')->get();
-        $amenitiesPreset = $this->amenitiesPreset();
+        $amenitiesPreset = PropertyAssetHelper::amenitiesPreset();
+
         return view('admin.properties.form', compact('property', 'cities', 'amenitiesPreset'));
     }
 
     public function update(Request $request, Property $property)
     {
         $data = $this->validateProperty($request, $property->id);
-        if (!empty($data['slug'])) {
-            $data['slug'] = $this->uniqueSlug($data['slug'], $property->id);
+        if (! empty($data['slug'])) {
+            $data['slug'] = PropertyAssetHelper::uniqueSlug($data['slug'], $property->id);
         } else {
             unset($data['slug']);
         }
 
         if ($request->hasFile('featured_image_file') && $request->file('featured_image_file')->isValid()) {
-            $data['featured_image'] = $this->saveUpload($request->file('featured_image_file'), 'properties');
-        } elseif (!empty($data['featured_image_url'])) {
+            $data['featured_image'] = PropertyAssetHelper::saveImageUpload($request->file('featured_image_file'), 'properties');
+        } elseif (! empty($data['featured_image_url'])) {
             $data['featured_image'] = $data['featured_image_url'];
         }
         unset($data['featured_image_url']);
@@ -152,7 +166,7 @@ class PropertyController extends Controller
                 if ($file && $file->isValid()) {
                     PropertyImage::create([
                         'property_id' => $property->id,
-                        'image_path' => $this->saveUpload($file, 'properties'),
+                        'image_path' => PropertyAssetHelper::saveImageUpload($file, 'properties'),
                         'sort_order' => $maxOrder + $idx + 1,
                     ]);
                 }
@@ -181,12 +195,13 @@ class PropertyController extends Controller
             $this->deleteLocalVideoFile($vp);
         }
         PortalCache::flushPublic();
+
         return redirect()->route('admin.properties.index')->with('success', "Deleted property \"{$title}\".");
     }
 
     public function toggleFeatured(Request $request, Property $property)
     {
-        $property->update(['is_featured' => !$property->is_featured]);
+        $property->update(['is_featured' => ! $property->is_featured]);
         PortalCache::flushPublic();
         $message = $property->is_featured
             ? "\"{$property->title}\" marked as Featured."
@@ -207,7 +222,7 @@ class PropertyController extends Controller
 
     public function toggleActive(Request $request, Property $property)
     {
-        $property->update(['is_active' => !$property->is_active]);
+        $property->update(['is_active' => ! $property->is_active]);
         PortalCache::flushPublic();
         $message = $property->is_active
             ? "\"{$property->title}\" is now Live on website."
@@ -230,6 +245,7 @@ class PropertyController extends Controller
     {
         $image->delete();
         PortalCache::flushPublic();
+
         return back()->with('success', 'Gallery image removed.');
     }
 
@@ -239,6 +255,7 @@ class PropertyController extends Controller
         $video->delete();
         $this->deleteLocalVideoFile($path);
         PortalCache::flushPublic();
+
         return back()->with('success', 'Property video removed.');
     }
 
@@ -264,8 +281,12 @@ class PropertyController extends Controller
             'slug' => ['nullable', 'string', 'max:255'],
             'city_id' => ['required', 'exists:cities,id'],
             'locality' => ['nullable', 'string', 'max:255'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90', 'required_with:longitude'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180', 'required_with:latitude'],
+            'sector' => ['nullable', 'string', 'max:100'],
+            'area_sqft' => ['nullable', 'numeric', 'min:0', 'max:999999999999'],
             'pincode' => ['nullable', 'string', 'max:20'],
-            'category' => ['required', 'in:commercial,residential,studio'],
+            'category' => ['required', 'in:commercial,residential,studio,pg'],
             'sub_type' => ['nullable', 'string', 'max:120'],
             'listing_status' => ['required', 'string', 'max:50'],
             'possession_status' => ['nullable', 'string', 'max:100'],
@@ -293,10 +314,10 @@ class PropertyController extends Controller
         $highlights = array_values(array_filter(array_map('trim', explode("\n", (string) ($validated['highlights_text'] ?? '')))));
         $distances = array_values(array_filter(array_map('trim', explode("\n", (string) ($validated['distances_text'] ?? '')))));
         $amenities = $validated['amenities'] ?? [];
-        if (!empty($validated['custom_amenities'])) {
+        if (! empty($validated['custom_amenities'])) {
             foreach (explode(',', $validated['custom_amenities']) as $extra) {
                 $t = trim($extra);
-                if ($t !== '' && !in_array($t, $amenities)) {
+                if ($t !== '' && ! in_array($t, $amenities)) {
                     $amenities[] = $t;
                 }
             }
@@ -319,6 +340,7 @@ class PropertyController extends Controller
     private function nextTopSortOrder(): int
     {
         $min = Property::min('sort_order');
+
         return $min === null ? 0 : min(0, (int) $min - 1);
     }
 
@@ -331,21 +353,13 @@ class PropertyController extends Controller
             $slug = "{$base}-{$i}";
             $i++;
         }
+
         return $slug;
     }
 
     private function saveUpload($file, string $folder): string
     {
-        $dest = public_path("uploads/{$folder}");
-        if (!is_dir($dest)) {
-            mkdir($dest, 0755, true);
-        }
-        $ext = strtolower($file->getClientOriginalExtension() ?: 'jpg');
-        $base = Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) ?: 'image';
-        $name = time().'_'.Str::random(5).'_'.$base.'.'.$ext;
-        $file->move($dest, $name);
-        ImageOptimizer::optimizeUploadedImage($dest . DIRECTORY_SEPARATOR . $name, 1024, 80);
-        return "uploads/{$folder}/{$name}";
+        return PropertyAssetHelper::saveImageUpload($file, $folder);
     }
 
     private function saveVideoAssets(Request $request, Property $property): void
@@ -372,11 +386,11 @@ class PropertyController extends Controller
         if (trim($rawUrls) !== '') {
             foreach (preg_split('/\r\n|\r|\n/', $rawUrls) ?: [] as $line) {
                 $url = trim($line);
-                if ($url === '' || !filter_var($url, FILTER_VALIDATE_URL)) {
+                if ($url === '' || ! filter_var($url, FILTER_VALIDATE_URL)) {
                     continue;
                 }
                 $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
-                if (!in_array($scheme, ['http', 'https'], true)) {
+                if (! in_array($scheme, ['http', 'https'], true)) {
                     continue;
                 }
                 $maxOrder++;
@@ -395,19 +409,20 @@ class PropertyController extends Controller
     private function saveVideoUpload($file): string
     {
         $dest = public_path('uploads/properties/videos');
-        if (!is_dir($dest)) {
+        if (! is_dir($dest)) {
             mkdir($dest, 0755, true);
         }
         $ext = strtolower($file->getClientOriginalExtension() ?: 'mp4');
         $base = Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) ?: 'video';
         $name = time().'_'.Str::random(5).'_'.$base.'.'.$ext;
         $file->move($dest, $name);
+
         return "uploads/properties/videos/{$name}";
     }
 
     private function deleteLocalVideoFile(string $videoPath): void
     {
-        if (!str_starts_with($videoPath, 'uploads/properties/videos/')) {
+        if (! str_starts_with($videoPath, 'uploads/properties/videos/')) {
             return;
         }
         if (PropertyVideo::where('video_path', $videoPath)->exists()) {

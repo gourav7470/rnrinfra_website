@@ -19,6 +19,9 @@ class RnrDataSeeder extends Seeder
 {
     public function run(): void
     {
+        if (app()->environment('production')) {
+            throw new \LogicException('Demo seed data must never be loaded into production.');
+        }
         // 1. Admin User
         User::updateOrCreate(
             ['email' => 'admin@rnrinfra.in'],
@@ -38,7 +41,7 @@ class RnrDataSeeder extends Seeder
             ['key' => 'tagline', 'value' => "India's Trusted Real Estate Investment Advisory", 'group' => 'brand', 'label' => 'Brand Tagline'],
             ['key' => 'logo_dark', 'value' => 'uploads/brand/newlogo-1.png', 'group' => 'brand', 'label' => 'Header Dark Logo Path'],
             ['key' => 'logo_white', 'value' => 'uploads/brand/newlogo_white.png', 'group' => 'brand', 'label' => 'Footer White Logo Path'],
-            ['key' => 'hero_banner_image', 'value' => 'uploads/brand/home_hero_banner.jpg', 'group' => 'hero', 'label' => 'Homepage Hero Background'],
+            ['key' => 'hero_banner_image', 'value' => 'uploads/brand/home_hero_banner.webp', 'group' => 'hero', 'label' => 'Homepage Hero Background'],
             ['key' => 'hero_subtitle', 'value' => 'FIND THE BEST PROPERTIES HERE!', 'group' => 'hero', 'label' => 'Hero Pill / Subtitle'],
             ['key' => 'hero_title', 'value' => 'Your Trusted Real Estate Partner', 'group' => 'hero', 'label' => 'Hero Main Headline'],
             ['key' => 'whatsapp_number', 'value' => '917011830509', 'group' => 'contact', 'label' => 'WhatsApp Number (with 91, no +)'],
@@ -62,11 +65,22 @@ class RnrDataSeeder extends Seeder
         $jsonPath = database_path('seeders/data/seed_bundle.json');
         $bundle = json_decode(file_get_contents($jsonPath), true);
 
-        // 3. Cities
+        // 3. Cities (with verified city-center coordinates when absent in bundle)
+        $cityCoords = [
+            'noida' => ['country' => 'India', 'latitude' => 28.5355000, 'longitude' => 77.3910000],
+            'gurugram' => ['country' => 'India', 'latitude' => 28.4595000, 'longitude' => 77.0266000],
+            'mumbai' => ['country' => 'India', 'latitude' => 19.0760000, 'longitude' => 72.8777000],
+            'pune' => ['country' => 'India', 'latitude' => 18.5204000, 'longitude' => 73.8567000],
+            'goa' => ['country' => 'India', 'latitude' => 15.4909000, 'longitude' => 73.8278000],
+        ];
         $cityMap = [];
         foreach ($bundle['cities'] as $c) {
-            $city = City::updateOrCreate(['slug' => $c['slug']], $c);
-            $cityMap[$c['slug']] = $city->id;
+            $slug = $c['slug'] ?? '';
+            if (isset($cityCoords[$slug])) {
+                $c = array_merge($cityCoords[$slug], $c);
+            }
+            $city = City::updateOrCreate(['slug' => $slug], $c);
+            $cityMap[$city->slug] = $city->id;
         }
 
         // 4. Properties + Galleries

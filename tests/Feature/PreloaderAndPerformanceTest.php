@@ -10,7 +10,6 @@ use App\Models\Property;
 use App\Models\SiteSetting;
 use App\Models\User;
 use App\Support\PortalCache;
-use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -18,29 +17,26 @@ use Tests\TestCase;
 
 class PreloaderAndPerformanceTest extends TestCase
 {
-    use DatabaseTransactions;
-
     public function test_public_layout_renders_branded_logo_loader_and_local_css(): void
     {
         $response = $this->get('/');
 
         $response->assertStatus(200)
             ->assertSee('id="rnrPageLoader"', false)
-            ->assertSee('MIN_DISPLAY_MS = 1000', false)
+            ->assertSee('MIN_DISPLAY_MS = 120', false)
             ->assertSee('newlogo_white.png', false)
             ->assertSee('css/rnr-tailwind.css', false)
             ->assertSee('uploads/brand/favicon.png', false)
             ->assertSee('favicon.ico', false)
             ->assertSee('loading="lazy"', false)
             ->assertSee('viewBox="0 0 16 16"', false)
-            ->assertSee('id="topLoginBtn"', false)
-            ->assertSee('id="mobileLoginBtn"', false)
-            ->assertSee('id="mobileLoginOptions"', false)
-            ->assertSee('toggleMobileLoginOptions()', false)
-            ->assertDontSee('id="topLoginChevron"', false)
-            ->assertDontSee('Select Portal Login', false)
-            ->assertSee('Admin Login', false)
-            ->assertSee('Staff Login', false)
+            ->assertSee('Join Free', false)
+            ->assertDontSee('Sign In', false)
+            ->assertDontSee('id="topLoginBtn"', false)
+            ->assertDontSee('id="mobileLoginBtn"', false)
+            ->assertDontSee('id="mobileLoginOptions"', false)
+            ->assertDontSee('Admin Login', false)
+            ->assertDontSee('Staff Login', false)
             ->assertDontSee('Admin Panel', false)
             ->assertDontSee('Request VIP Callback', false)
             ->assertDontSee('cdn.tailwindcss.com', false);
@@ -186,7 +182,7 @@ class PreloaderAndPerformanceTest extends TestCase
                 'price_numeric' => '15000000',
                 'is_active' => 1,
                 'video_files' => [$vid1, $vid2],
-                'video_urls' => "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+                'video_urls' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
             ])->assertRedirect();
 
             $property = Property::with('videos')->where('title', $title)->firstOrFail();
@@ -320,8 +316,8 @@ class PreloaderAndPerformanceTest extends TestCase
 
         $this->actingAs($admin)->postJson(route('admin.properties.toggle-featured', $property))
             ->assertStatus(200)
-            ->assertJson(['ok' => true, 'is_featured' => !$initialFeatured]);
-        $this->assertSame(!$initialFeatured, (bool) $property->fresh()->is_featured);
+            ->assertJson(['ok' => true, 'is_featured' => ! $initialFeatured]);
+        $this->assertSame(! $initialFeatured, (bool) $property->fresh()->is_featured);
 
         $this->actingAs($admin)->postJson(route('admin.properties.toggle-featured', $property))
             ->assertStatus(200)
@@ -401,7 +397,7 @@ class PreloaderAndPerformanceTest extends TestCase
             'current_company' => 'ABC Realty',
             'resume' => $resume,
             'cover_letter' => 'Excited to join RNR Infra advisory desk.',
-        ])->assertRedirect(route('page.careers') . '#jobApplicationForm');
+        ])->assertRedirect(route('page.careers').'#jobApplicationForm');
 
         $application = JobApplication::where('email', 'aman.verma@example.com')->firstOrFail();
         $this->assertSame('Commercial Leasing Specialist - Commercial Sales', $application->position_title);
@@ -439,7 +435,7 @@ class PreloaderAndPerformanceTest extends TestCase
         // Staff permission enforcement for 'careers'
         $noCareerStaff = User::create([
             'name' => 'No Career Staff',
-            'email' => 'nocareer_' . uniqid() . '@rnrinfra.in',
+            'email' => 'nocareer_'.uniqid().'@rnrinfra.in',
             'password' => Hash::make('Secret@123'),
             'role' => User::ROLE_STAFF,
             'permissions' => ['inquiries'],
@@ -450,7 +446,7 @@ class PreloaderAndPerformanceTest extends TestCase
 
         $careerStaff = User::create([
             'name' => 'HR Career Staff',
-            'email' => 'hrcareer_' . uniqid() . '@rnrinfra.in',
+            'email' => 'hrcareer_'.uniqid().'@rnrinfra.in',
             'password' => Hash::make('Secret@123'),
             'role' => User::ROLE_STAFF,
             'permissions' => ['careers'],
@@ -514,7 +510,7 @@ class PreloaderAndPerformanceTest extends TestCase
             'other_position' => 'Business Development Manager',
             'experience' => '4 years',
             'resume' => UploadedFile::fake()->create('rohan_cv.pdf', 80, 'application/pdf'),
-        ])->assertRedirect(route('page.careers') . '#jobApplicationForm');
+        ])->assertRedirect(route('page.careers').'#jobApplicationForm');
 
         $otherApp = JobApplication::where('email', 'rohan.other@example.com')->firstOrFail();
         $this->assertNull($otherApp->career_job_id);

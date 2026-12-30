@@ -1,8 +1,55 @@
-@php $authUser = auth()->user(); @endphp
+@php
+    $authUser = auth()->user();
+    $analyticsOpen = request()->routeIs('admin.analytics.*');
+    $curAnalyticsSection = (string) request()->route('section', 'overview');
+    $analyticsMenuItems = [
+        'overview' => 'Overview',
+        'realtime' => 'Live Visitors',
+        'locations' => 'Location Analytics',
+        'properties' => 'Property Analytics',
+        'sources' => 'Traffic Sources',
+        'scores' => 'Lead Scoring',
+        'seo' => 'SEO Analytics',
+        'export' => 'Export Reports',
+        'settings' => 'Analytics Settings',
+    ];
+    $analyticsActiveParent = [
+        'projects' => 'properties',
+        'searches' => 'properties',
+        'campaigns' => 'sources',
+        'devices' => 'sources',
+        'behaviour' => 'sources',
+        'leads' => 'scores',
+        'conversions' => 'scores',
+    ][$curAnalyticsSection] ?? $curAnalyticsSection;
+@endphp
 
 <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('admin.dashboard') ? 'bg-cyan-500 text-[#09121d] font-bold' : 'hover:bg-white/5 hover:text-white' }}">
     <span>📊</span><span>Dashboard</span>
 </a>
+
+@if($authUser?->hasPermission('analytics'))
+<div class="pt-3 pb-1 px-3 text-sm font-bold uppercase tracking-widest text-slate-400">Analytics</div>
+<div>
+    <button type="button"
+            onclick="this.nextElementSibling.classList.toggle('hidden'); const arrow = this.querySelector('[data-arrow]'); if(arrow) arrow.textContent = this.nextElementSibling.classList.contains('hidden') ? '▸' : '▾';"
+            class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition text-left {{ $analyticsOpen ? 'bg-cyan-500 text-[#09121d] font-bold' : 'hover:bg-white/5 hover:text-white' }}"
+            style="font-size: 16px;">
+        <span class="flex items-center gap-3"><span>📈</span><span>Website Analytics</span></span>
+        <span data-arrow class="text-xs opacity-80">{{ $analyticsOpen ? '▾' : '▸' }}</span>
+    </button>
+    <div class="rnr-admin-subnav mt-1.5 pl-4 space-y-1 border-l border-white/10 {{ $analyticsOpen ? '' : 'hidden' }}" style="margin-left: 0.75rem;">
+        @foreach($analyticsMenuItems as $secKey => $secLabel)
+            @if($secKey !== 'settings' || $authUser->hasPermission('settings'))
+            <a href="{{ route('admin.analytics.index', ['section' => $secKey]) }}"
+               class="block px-3 py-1.5 rounded-lg transition {{ ($analyticsOpen && $analyticsActiveParent === $secKey) ? 'bg-white/10 text-cyan-400 font-bold' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
+                {{ $secLabel }}
+            </a>
+            @endif
+        @endforeach
+    </div>
+</div>
+@endif
 
 @if($authUser?->hasAnyPermission(['properties', 'cities']))
 <div class="pt-3 pb-1 px-3 text-sm font-bold uppercase tracking-widest text-slate-400">Real Estate</div>
@@ -34,6 +81,11 @@
 @if($authUser->hasPermission('subscribers'))
 <a href="{{ route('admin.subscribers.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('admin.subscribers.*') ? 'bg-cyan-500 text-[#09121d] font-bold' : 'hover:bg-white/5 hover:text-white' }}">
     <span>✉️</span><span>Subscribers</span>
+</a>
+@endif
+@if($authUser->hasPermission('inquiries'))
+<a href="{{ route('admin.members.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('admin.members.*') ? 'bg-cyan-500 text-[#09121d] font-bold' : 'hover:bg-white/5 hover:text-white' }}">
+    <span>🧑‍💼</span><span>Registered Members</span>
 </a>
 @endif
 @endif

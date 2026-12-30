@@ -43,17 +43,9 @@ class PostController extends Controller
             $i++;
         }
 
-        $imgPath = 'uploads/blog/blog-01.jpg';
+        $imgPath = 'uploads/blog/blog-01.webp';
         if ($request->hasFile('featured_image_file') && $request->file('featured_image_file')->isValid()) {
-            $dest = public_path('uploads/blog');
-            if (!is_dir($dest)) {
-                mkdir($dest, 0755, true);
-            }
-            $file = $request->file('featured_image_file');
-            $name = time().'_'.Str::random(4).'_'.Str::slug($data['title']).'.'.strtolower($file->getClientOriginalExtension() ?: 'jpg');
-            $file->move($dest, $name);
-            ImageOptimizer::optimizeUploadedImage($dest . DIRECTORY_SEPARATOR . $name, 960, 78);
-            $imgPath = "uploads/blog/{$name}";
+            $imgPath = $this->savePostImage($request->file('featured_image_file'), $data['title']);
         }
 
         $post = Post::create([
@@ -89,15 +81,7 @@ class PostController extends Controller
         ]);
 
         if ($request->hasFile('featured_image_file') && $request->file('featured_image_file')->isValid()) {
-            $dest = public_path('uploads/blog');
-            if (!is_dir($dest)) {
-                mkdir($dest, 0755, true);
-            }
-            $file = $request->file('featured_image_file');
-            $name = time().'_'.Str::random(4).'_'.Str::slug($data['title']).'.'.strtolower($file->getClientOriginalExtension() ?: 'jpg');
-            $file->move($dest, $name);
-            ImageOptimizer::optimizeUploadedImage($dest . DIRECTORY_SEPARATOR . $name, 960, 78);
-            $post->featured_image = "uploads/blog/{$name}";
+            $post->featured_image = $this->savePostImage($request->file('featured_image_file'), $data['title']);
         }
 
         $post->update([
@@ -119,5 +103,13 @@ class PostController extends Controller
         $post->delete();
         PortalCache::flushPublic();
         return back()->with('success', 'Article deleted.');
+    }
+
+    private function savePostImage($file, string $title): string
+    {
+        $dest = public_path('uploads/blog');
+        $name = ImageOptimizer::saveUploadedAsWebp($file, $dest, Str::slug($title), 960, 78);
+
+        return "uploads/blog/{$name}";
     }
 }
